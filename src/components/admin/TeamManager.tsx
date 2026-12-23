@@ -685,6 +685,11 @@ export const TeamManager: React.FC = () => {
               <input maxLength={200} value={coachDraft.specialty ?? coachDraft.specialization ?? ''} onChange={(e) => setCoachDraft({ ...coachDraft, specialty: e.target.value })} className={inputCls} />
             </label>
             <label className="block space-y-1">
+              <span>{t('emailLabel')}</span>
+              <input required type="email" maxLength={200} dir="ltr" value={coachDraft.email} onChange={(e) => setCoachDraft({ ...coachDraft, email: e.target.value })} className={inputCls} />
+              <span className="block text-[11px] font-semibold text-slate-400">{t('emailHint')}</span>
+            </label>
+            <label className="block space-y-1">
               <span>{t('phoneLabel')}</span>
               <input maxLength={40} dir="ltr" value={coachDraft.phone} onChange={(e) => setCoachDraft({ ...coachDraft, phone: e.target.value })} className={inputCls} />
             </label>

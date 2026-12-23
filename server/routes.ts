@@ -11,6 +11,7 @@ import {
   verifyLogin,
   madeByClub,
   findAccountByEmail,
+  changeAccountEmail,
   isStaffEmail,
   createSession,
   deleteSession,
@@ -2053,6 +2054,11 @@ adminRouter.put(
     }
     const dob = b.birthDate ? dateOfBirth(b.birthDate, 16, 100) : previous?.birthDate;
     if (dob) trainer.birthDate = dob;
+    // The coach's sign-in account follows the new email (same password), so they keep their access
+    if (previous?.email && trainer.email !== previous.email) {
+      const old = await findAccountByEmail(previous.email);
+      if (old && madeByClub(old)) await changeAccountEmail(old.id, trainer.email);
+    }
     await col('trainers').doc(trainer.id).set(trainer);
     await replacedImage(previous?.avatar, trainer.avatar);
     forgetAllProfiles();

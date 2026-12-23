@@ -138,6 +138,23 @@ export async function upsertAccount(email: string, password: string, preferredId
   return { account, created: true };
 }
 
+/** Gives an account a new sign-in email (its password and sessions stay). False when the new email is already taken. */
+export async function changeAccountEmail(accountId: string, newEmail: string): Promise<boolean> {
+  const e = newEmail.trim().toLowerCase();
+  const ref = db.collection('accounts').doc(accountId);
+  const account = (await ref.get()).data() as Account | undefined;
+  if (!account || account.email === e) return !!account;
+  if (await findAccountByEmail(e)) return false;
+  const batch = db.batch();
+  batch.create(accountEmailRef(e), { accountId });
+  batch.delete(accountEmailRef(account.email));
+  batch.update(ref, { email: e });
+  await batch.commit();
+  const profile = db.collection('users').doc(accountId);
+  if ((await profile.get()).exists) await profile.update({ email: e });
+  return true;
+}
+
 /** Deletes an account, its email reservation and its sessions. */
 export async function deleteAccount(accountId: string) {
   const account = (await db.collection('accounts').doc(accountId).get()).data() as Account | undefined;
