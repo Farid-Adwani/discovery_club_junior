@@ -37,7 +37,6 @@ export function useNavSections(): NavSectionId[] {
   const { landing, trainers, events } = useApp();
   const site = useSite();
   const hasContent: Partial<Record<NavSectionId, boolean>> = {
-    coaches: landingCoaches(trainers).length > 0,
     faq: publishedFaq(site).length > 0,
     contact: hasContactInfo(site),
     events: events.some((e) => e.visible && !e.deletedAt)

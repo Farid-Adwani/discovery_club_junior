@@ -252,15 +252,17 @@ export const TERMS: Record<Lang, LegalDoc> = {
         ]
       },
       {
-        title: '4. Fees',
+        title: '4. Fees and payment',
         body: [
-          'The monthly fee of each class is shown on the website and in the parent portal. Fees are paid as agreed with the club, normally at the start of each month. Unless the club agrees otherwise, a month that has started is due in full.',
-          'The club may change its prices; parents are told before the change applies.'
+          'Parents or legal guardians sign the club’s internal rules in person. These rules set out the annual membership fee and the monthly rates for regular members and members enrolled in international competitions.',
+          'Monthly fees are payable in advance. The fee covers the month, regardless of how many sessions your child attends. If a trainer is absent, the club will arrange a make-up session.'
         ]
       },
       {
-        title: '5. Safety and behaviour',
+        title: '5. Attendance, safety and conduct',
         body: [
+          'Please make sure your child attends regularly, follows the club’s rules, treats others respectfully and takes care of club equipment. If your child will miss a session, please tell the club administration and explain the reason.',
+          'The club supports the Palestinian cause. Please do not bring or consume products on the boycott list at the club.',
           'Children must respect the trainers, the other children and the equipment. Parents bring and collect their children on time and tell the club about any health information that matters for their safety.',
           'The club may suspend a child whose behaviour puts others at risk, after talking with the parents.'
         ]
@@ -278,14 +280,18 @@ export const TERMS: Record<Lang, LegalDoc> = {
         body: ['Taking part in competitions or trips is optional and is subject to separate information and written authorisation from the parents.']
       },
       {
-        title: '9. Liability',
+        title: '9. Arrival, supervision and liability',
         body: [
-          'The club takes reasonable care to supervise children and to keep the website available, but cannot guarantee that the website will always work without interruption. Nothing in these terms limits liability where the law does not allow it.'
+          'The club takes reasonable care to supervise children and to keep the website available, but cannot guarantee that the website will always work without interruption. Nothing in these terms limits liability where the law does not allow it.',
+          'Please bring your child at the scheduled start time or up to 10 minutes early. If you arrive earlier, stay with your child. The club does not provide supervision more than 10 minutes before the session starts.'
         ]
       },
       {
-        title: '10. Ending the enrolment',
-        body: ['A parent can end a child’s enrolment at any time by telling the club. The parent can also ask for the account and its data to be deleted (see the privacy policy).']
+        title: '10. Ending the enrolment and loss of membership',
+        body: [
+          'A parent can end a child’s enrolment at any time by telling the club. The parent can also ask for the account and its data to be deleted (see the privacy policy).',
+          'Your child loses their membership if they miss three consecutive sessions without an acceptable reason and without notifying the club administration.'
+        ]
       },
       {
         title: '11. Applicable law',
@@ -319,15 +325,17 @@ export const TERMS: Record<Lang, LegalDoc> = {
         ]
       },
       {
-        title: '4. Frais',
+        title: '4. Frais et paiement',
         body: [
-          'Les frais mensuels de chaque cours sont indiqués sur le site et dans l’espace parents. Ils sont réglés selon les modalités convenues avec le club, normalement au début de chaque mois. Sauf accord du club, tout mois commencé est dû en entier.',
-          'Le club peut modifier ses tarifs ; les parents sont prévenus avant l’application du changement.'
+          'Les parents ou représentants légaux signent en personne le règlement intérieur du club. Ce règlement fixe la cotisation annuelle et les tarifs mensuels des membres réguliers et des membres inscrits aux compétitions internationales.',
+          'Les frais mensuels sont payables d’avance. Ils couvrent le mois, quel que soit le nombre de séances auxquelles votre enfant assiste. Si un formateur est absent, le club organise une séance de rattrapage.'
         ]
       },
       {
-        title: '5. Sécurité et comportement',
+        title: '5. Assiduité, sécurité et comportement',
         body: [
+          'Veillez à ce que votre enfant soit assidu, respecte le règlement du club, se comporte avec respect envers les autres et prenne soin du matériel du club. Si votre enfant doit manquer une séance, merci d’en informer l’administration du club en indiquant le motif.',
+          'Le club soutient la cause palestinienne. Merci de ne pas apporter ni consommer au club de produits figurant sur la liste de boycott.',
           'Les enfants respectent les entraîneurs, les autres enfants et le matériel. Les parents déposent et récupèrent leurs enfants à l’heure et informent le club de toute information de santé utile à leur sécurité.',
           'Le club peut suspendre un enfant dont le comportement met les autres en danger, après en avoir parlé avec les parents.'
         ]
@@ -345,14 +353,18 @@ export const TERMS: Record<Lang, LegalDoc> = {
         body: ['La participation aux compétitions ou aux voyages est facultative et fait l’objet d’une information séparée et d’une autorisation écrite des parents.']
       },
       {
-        title: '9. Responsabilité',
+        title: '9. Arrivée, surveillance et responsabilité',
         body: [
-          'Le club apporte un soin raisonnable à l’encadrement des enfants et à la disponibilité du site, sans pouvoir garantir un fonctionnement sans interruption. Rien dans ces conditions ne limite la responsabilité lorsque la loi ne le permet pas.'
+          'Le club apporte un soin raisonnable à l’encadrement des enfants et à la disponibilité du site, sans pouvoir garantir un fonctionnement sans interruption. Rien dans ces conditions ne limite la responsabilité lorsque la loi ne le permet pas.',
+          'Merci d’amener votre enfant à l’heure de début prévue, ou jusqu’à 10 minutes avant. Si vous arrivez plus tôt, restez avec votre enfant. Le club n’assure pas la surveillance plus de 10 minutes avant le début de la séance.'
         ]
       },
       {
-        title: '10. Fin de l’inscription',
-        body: ['Un parent peut mettre fin à l’inscription de son enfant à tout moment en prévenant le club. Il peut aussi demander la suppression du compte et de ses données (voir la politique de confidentialité).']
+        title: '10. Fin de l’inscription et perte de la qualité de membre',
+        body: [
+          'Un parent peut mettre fin à l’inscription de son enfant à tout moment en prévenant le club. Il peut aussi demander la suppression du compte et de ses données (voir la politique de confidentialité).',
+          'Votre enfant perd sa qualité de membre s’il manque trois séances consécutives sans motif valable et sans prévenir l’administration du club.'
+        ]
       },
       {
         title: '11. Droit applicable',
@@ -386,15 +398,17 @@ export const TERMS: Record<Lang, LegalDoc> = {
         ]
       },
       {
-        title: '4. المعاليم',
+        title: '4. المعاليم والدفع',
         body: [
-          'المعلوم الشهري لكل حصة مبيّن في الموقع وفي فضاء الأولياء. ويُدفع حسب ما يُتّفق عليه مع النادي، عادة في بداية كل شهر. وما لم يوافق النادي على خلاف ذلك، فإن كل شهر بدأ يُستحق كاملًا.',
-          'يمكن للنادي تغيير أسعاره، ويُعلَم الأولياء قبل تطبيق التغيير.'
+          'يوقّع الأولياء أو الممثلون القانونيون النظام الداخلي للنادي شخصيًا. ويحدّد هذا النظام معلوم الانخراط السنوي والمعاليم الشهرية للأعضاء العاديين والأعضاء المسجَّلين في المسابقات الدولية.',
+          'تُدفع المعاليم الشهرية مسبقًا. ويغطي المعلوم الشهر كاملًا مهما كان عدد الحصص التي يحضرها طفلكم. وإذا غاب المدرّب، ينظّم النادي حصة تعويضية.'
         ]
       },
       {
-        title: '5. السلامة والسلوك',
+        title: '5. الحضور والسلامة والسلوك',
         body: [
+          'يُرجى الحرص على أن يحضر طفلكم بانتظام، وأن يلتزم بقواعد النادي، ويعامل الآخرين باحترام، ويحافظ على معدات النادي. وإذا كان طفلكم سيتغيّب عن حصة، يُرجى إعلام إدارة النادي وذكر السبب.',
+          'يدعم النادي القضية الفلسطينية. يُرجى عدم إحضار أو استهلاك المنتجات الواردة في قائمة المقاطعة داخل النادي.',
           'على الأطفال احترام المدربين وبقية الأطفال والمعدات. ويُحضر الأولياء أطفالهم ويأخذونهم في الوقت المحدد، ويُعلمون النادي بأي معلومة صحية تهم سلامتهم.',
           'يمكن للنادي إيقاف طفل يعرّض سلوكه الآخرين للخطر، بعد الحديث مع الأولياء.'
         ]
@@ -412,14 +426,18 @@ export const TERMS: Record<Lang, LegalDoc> = {
         body: ['المشاركة في المسابقات أو الرحلات اختيارية، وتخضع لإعلام منفصل ولترخيص كتابي من الأولياء.']
       },
       {
-        title: '9. المسؤولية',
+        title: '9. الوصول والإشراف والمسؤولية',
         body: [
-          'يبذل النادي عناية معقولة في تأطير الأطفال وفي إتاحة الموقع، دون أن يضمن اشتغاله دون انقطاع. ولا شيء في هذه الشروط يحدّ من المسؤولية حين لا يسمح القانون بذلك.'
+          'يبذل النادي عناية معقولة في تأطير الأطفال وفي إتاحة الموقع، دون أن يضمن اشتغاله دون انقطاع. ولا شيء في هذه الشروط يحدّ من المسؤولية حين لا يسمح القانون بذلك.',
+          'يُرجى إحضار طفلكم في موعد انطلاق الحصة أو قبله بعشر دقائق على الأكثر. وإذا وصلتم قبل ذلك، يُرجى البقاء مع طفلكم. لا يوفّر النادي الإشراف قبل بداية الحصة بأكثر من 10 دقائق.'
         ]
       },
       {
-        title: '10. إنهاء التسجيل',
-        body: ['يمكن للولي إنهاء تسجيل طفله في أي وقت بإعلام النادي، كما يمكنه طلب حذف الحساب ومعطياته (انظر سياسة الخصوصية).']
+        title: '10. إنهاء التسجيل وفقدان العضوية',
+        body: [
+          'يمكن للولي إنهاء تسجيل طفله في أي وقت بإعلام النادي، كما يمكنه طلب حذف الحساب ومعطياته (انظر سياسة الخصوصية).',
+          'يفقد طفلكم عضويته إذا تغيّب عن ثلاث حصص متتالية دون سبب مقبول ودون إعلام إدارة النادي.'
+        ]
       },
       {
         title: '11. القانون المنطبق',

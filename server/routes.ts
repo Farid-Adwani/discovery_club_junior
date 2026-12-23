@@ -1070,6 +1070,7 @@ function requestComment(req: AuthedRequest, text: string): RequestComment {
   return {
     id: newId('cmt'),
     authorName: req.user!.displayName,
+    authorId: req.user!.uid,
     role: isAdmin(req.user) ? 'admin' : 'trainer',
     text,
     at: new Date().toISOString()

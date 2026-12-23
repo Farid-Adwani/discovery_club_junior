@@ -81,6 +81,8 @@ export const TrainerPortal: React.FC = () => {
   // Per-student attendance and mark (/20). Only edited students are stored here;
   // everyone else in the group uses the default (present, not rated yet).
   const [studentRecords, setStudentRecords] = useState<Record<string, StudentAttendanceRecord>>({});
+  // Children whose behaviour note field is open (a child with a saved note always shows it)
+  const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({});
   const recordFor = (studentId: string): StudentAttendanceRecord =>
     studentRecords[studentId] || { studentId, status: 'present', remarks: '' };
 
@@ -122,14 +124,7 @@ export const TrainerPortal: React.FC = () => {
   };
 
   const handleStatusChange = (studentId: string, status: StudentAttendanceRecord['status']) => {
-    // An absent child is not rated
-    updateRecord(studentId, status === 'absent' ? { status, rating: undefined } : { status });
-  };
-
-  const handleRatingChange = (studentId: string, value: string) => {
-    if (value === '') return updateRecord(studentId, { rating: undefined });
-    const mark = Math.min(20, Math.max(0, Number(value)));
-    if (Number.isFinite(mark)) updateRecord(studentId, { rating: mark });
+    updateRecord(studentId, { status });
   };
 
   const handleRemarksChange = (studentId: string, remarks: string) => {
@@ -319,11 +314,6 @@ export const TrainerPortal: React.FC = () => {
                         late: groupStudents.filter((s) => recordFor(s.id).status === 'late').length,
                         absent: groupStudents.filter((s) => recordFor(s.id).status === 'absent').length
                       })}
-                      {' · '}
-                      {t('marksCount', {
-                        n: groupStudents.filter((s) => recordFor(s.id).rating !== undefined).length,
-                        total: groupStudents.filter((s) => recordFor(s.id).status !== 'absent').length
-                      })}
                     </div>
                   )}
                 </div>
@@ -347,7 +337,6 @@ export const TrainerPortal: React.FC = () => {
                 <div className="scroll-panel scroll-fade max-h-[620px] space-y-3 pe-1 py-2">
                 {groupStudents.map((student) => {
                   const record = recordFor(student.id);
-                  const isAbsent = record.status === 'absent';
 
                   return (
                     <div
@@ -393,37 +382,29 @@ export const TrainerPortal: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Mark /20 & comment (an absent child is not rated) */}
-                      {isAbsent ? (
-                        <div className="pt-3 border-t border-rose-200/70 text-xs font-semibold text-rose-600">
-                          {t('notRated')}
-                        </div>
-                      ) : (
-                        <div className="flex flex-col sm:flex-row gap-3 sm:items-center pt-3 border-t border-slate-200/80">
-                          <label className="flex items-center gap-2 text-xs shrink-0">
-                            <span className="font-bold text-slate-500">{t('markLabel')}</span>
-                            <span className="inline-flex items-center rounded-xl bg-white border-2 border-slate-200 focus-within:border-sky-500 overflow-hidden">
-                              <input
-                                type="number"
-                                min={0}
-                                max={20}
-                                step={0.5}
-                                value={record.rating ?? ''}
-                                onChange={(e) => handleRatingChange(student.id, e.target.value)}
-                                placeholder={t('absentPlaceholder')}
-                                className="w-14 py-1.5 bg-transparent text-sm font-black text-slate-800 text-center focus:outline-none"
-                              />
-                              <span className="pe-3 text-xs font-black text-slate-400">/20</span>
-                            </span>
-                          </label>
-
-                          <input
-                            type="text"
+                      {/* Behaviour note: optional, only for a specific incident (no marks, no ratings) */}
+                      {noteOpen[student.id] || record.remarks ? (
+                        <div className="pt-3 border-t border-slate-200/80 space-y-1.5">
+                          <label htmlFor={`note-${student.id}`} className="text-xs font-bold text-slate-500">{t('behaviourNote')}</label>
+                          <textarea
+                            id={`note-${student.id}`}
+                            rows={2}
+                            maxLength={1000}
                             value={record.remarks || ''}
                             onChange={(e) => handleRemarksChange(student.id, e.target.value)}
-                            placeholder={t('remarksPlaceholder')}
-                            className="flex-1 min-w-0 px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 font-medium"
+                            placeholder={t('behaviourNotePlaceholder')}
+                            className="w-full px-3 py-2 bg-white border-2 border-slate-200 rounded-xl text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-sky-500 font-medium"
                           />
+                        </div>
+                      ) : (
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setNoteOpen((prev) => ({ ...prev, [student.id]: true }))}
+                            className="text-xs font-bold text-sky-700 hover:underline cursor-pointer"
+                          >
+                            + {t('addBehaviourNote')}
+                          </button>
                         </div>
                       )}
                     </div>

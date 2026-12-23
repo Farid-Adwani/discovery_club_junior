@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, Check, MessageCircle, Package, PackageCheck, Search, Send, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { MaterialRequest, StockItem } from '../../types';
+import { MaterialRequest, RequestComment, StockItem } from '../../types';
 import { useLanguage, useT } from '../../i18n';
 import { trainerMessages } from '../../i18n/messages/trainer';
 import { stockMessages } from '../../i18n/messages/stock';
@@ -187,7 +187,9 @@ export const RequestDetail: React.FC<{ request: MaterialRequest; item?: StockIte
     setSending(false);
   };
   const when = (iso: string) => new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const isMe = (role: string, name: string) => (currentUser?.roles.includes('admin') ? role === 'admin' : role === 'trainer' && name === currentUser?.displayName);
+  // The viewer's own messages go on the right. Older messages have no author id: they are matched by name (and role).
+  const isMe = (c: RequestComment) =>
+    c.authorId ? c.authorId === currentUser?.uid : c.authorName === currentUser?.displayName && (c.role === 'admin') === !!currentUser?.roles.includes('admin');
 
   // Rendered on <body>: a parent card that moves on hover must not move this window
   return createPortal(
@@ -241,14 +243,17 @@ export const RequestDetail: React.FC<{ request: MaterialRequest; item?: StockIte
             ) : (
               <ul className="space-y-2">
                 {r.comments.map((c) => {
-                  const me = isMe(c.role, c.authorName);
+                  const me = isMe(c);
                   return (
                     <li key={c.id} className={`flex ${me ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[85%] px-3 py-2 rounded-2xl text-xs ${me ? 'bg-[#191919] text-white rounded-ee-md' : 'bg-slate-100 text-slate-800 rounded-es-md'}`}>
-                        <div className={`text-[10px] font-black mb-0.5 ${me ? 'text-white/60' : 'text-slate-500'}`}>
-                          {c.role === 'admin' ? t('office') : c.authorName} · {when(c.at)}
+                      <div className={`max-w-[85%] flex flex-col ${me ? 'items-end' : 'items-start'}`}>
+                        {/* who wrote it: name, role and time, above the message */}
+                        <div className="text-[10px] font-black mb-1 px-1 text-slate-500">
+                          <span className="text-slate-800">{c.authorName}</span> · {c.role === 'admin' ? t('roleAdmin') : t('roleTrainer')} · {when(c.at)}
                         </div>
-                        <div className="font-medium whitespace-pre-line leading-relaxed">{c.text}</div>
+                        <div className={`px-3 py-2 rounded-2xl text-xs ${me ? 'bg-[#191919] text-white rounded-ee-md' : 'bg-sky-100 text-sky-950 rounded-es-md'}`}>
+                          <div className="font-medium whitespace-pre-line leading-relaxed">{c.text}</div>
+                        </div>
                       </div>
                     </li>
                   );

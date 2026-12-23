@@ -127,6 +127,8 @@ interface Cluster {
 interface Stop {
   stop: MuseumStop;
   z: number; // where the walker is when at this stop
+  /** 0: the arches and the pictures of the right wall; 1: the pictures of the left wall and the end */
+  pass: 0 | 1;
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -586,17 +588,22 @@ export function createMuseum(container: HTMLElement, opts: MuseumOptions): Museu
   endLight.position.set(0, 3.8, END_Z + 4);
   scene.add(endLight);
 
-  // ---------- stops: arch, its pictures, …, the end ----------
+  // ---------- stops: the arches and every picture of the right wall, then every picture of the left wall, the end ----------
+  // (the tour does not alternate between the walls: it shows one side from start to end, then comes back for the other)
   const stops: Stop[] = [];
-  rooms.forEach((_, r) => {
-    stops.push({ stop: { kind: 'gate', room: r }, z: archZ[r] + GATE_VIEW });
-    clusters
-      .filter((c) => c.album.room === r)
-      .sort((a, b) => b.zCenter - a.zCenter)
-      .forEach((c) => stops.push({ stop: { kind: 'album', album: c.album }, z: c.zCenter + 3.5 }));
-  });
+  const wallStops = (side: -1 | 1, pass: 0 | 1) =>
+    rooms.forEach((_, r) => {
+      if (pass === 0) stops.push({ stop: { kind: 'gate', room: r }, z: archZ[r] + GATE_VIEW, pass });
+      clusters
+        .filter((c) => c.album.room === r && c.side === side)
+        .sort((a, b) => b.zCenter - a.zCenter)
+        .forEach((c) => stops.push({ stop: { kind: 'album', album: c.album }, z: c.zCenter + 3.5, pass }));
+    });
+  // the gates are interleaved with the right wall's pictures, room by room
+  wallStops(1, 0);
+  wallStops(-1, 1);
   const END_STOP = END_Z + 7.5;
-  stops.push({ stop: { kind: 'end' }, z: END_STOP });
+  stops.push({ stop: { kind: 'end' }, z: END_STOP, pass: 1 });
   const clusterOf = (album: MuseumAlbum) => clusters.find((c) => c.album === album)!;
 
   // ---------- camera state ----------
@@ -748,11 +755,12 @@ export function createMuseum(container: HTMLElement, opts: MuseumOptions): Museu
     if (mode === 'focus') return goTo(stopIndex + dirn);
     const zNow = walkTarget;
     if (dirn > 0) {
-      const i = stops.findIndex((s) => s.z < zNow - 0.6);
-      goTo(i < 0 ? stops.length - 1 : i);
+      const i = stops.findIndex((s) => s.pass === 0 && s.z < zNow - 0.6);
+      // nothing left ahead on the first pass: on to the pictures of the other wall
+      goTo(i < 0 ? stops.findIndex((s) => s.pass === 1) : i);
     } else {
       let i = -1;
-      stops.forEach((s, k) => s.z > zNow + 0.6 && (i = k));
+      stops.forEach((s, k) => s.pass === 0 && s.z > zNow + 0.6 && (i = k));
       if (i < 0) {
         setMode('free');
         walkTarget = START_Z;
@@ -1157,7 +1165,7 @@ export function createMuseum(container: HTMLElement, opts: MuseumOptions): Museu
     // keep the stop counter in step when walking freely
     if (mode === 'free' && !tour) {
       let i = -1;
-      stops.forEach((s, k) => s.z >= walkZ - 0.5 && (i = k));
+      stops.forEach((s, k) => s.pass === 0 && s.z >= walkZ - 0.5 && (i = k));
       stopIndex = i;
     }
   }

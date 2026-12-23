@@ -348,6 +348,8 @@ export interface MaterialRequest {
 export interface RequestComment {
   id: string;
   authorName: string;
+  /** Account that wrote it (older messages have none) */
+  authorId?: string;
   role: 'admin' | 'trainer';
   text: string;
   at: string; // ISO

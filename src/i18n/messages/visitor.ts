@@ -95,9 +95,9 @@ export const visitorMessages = defineMessages({
 
 
     // programs
-    programsEyebrow: '{count} classes every week',
-    programsTitle: 'Pick a class for your child',
-    programsText: 'Each class meets once a week in our labs. Filter by day to find the slot that suits your family.',
+    programsEyebrow: 'Seven activities',
+    programsTitle: 'What your child will experience',
+    programsText: 'From a first LEGO rover to international competitions: seven activities that children can follow one after the other or combine.',
     perMonth: 'DT/mo',
     allDays: 'All days',
     noClasses: 'Classes will be announced soon.',
@@ -252,9 +252,9 @@ export const visitorMessages = defineMessages({
     timelineView3d: 'Musée 3D',
     timelineView3dHint: 'Parcourez les mêmes albums dans une galerie en 3D',
 
-    programsEyebrow: '{count} classes chaque semaine',
-    programsTitle: 'Choisissez une classe pour votre enfant',
-    programsText: 'Chaque classe a lieu une fois par semaine dans nos labos. Filtrez par jour pour trouver le créneau qui vous convient.',
+    programsEyebrow: 'Sept activités',
+    programsTitle: 'Ce que votre enfant va vivre',
+    programsText: 'Du premier rover LEGO aux compétitions internationales : sept activités que les enfants suivent les unes après les autres ou combinent.',
     perMonth: 'DT/mois',
     allDays: 'Tous les jours',
     noClasses: 'Les classes seront annoncées bientôt.',
@@ -403,9 +403,9 @@ export const visitorMessages = defineMessages({
     timelineView3d: 'المتحف ثلاثي الأبعاد',
     timelineView3dHint: 'تجوّل بين الألبومات نفسها في معرض ثلاثي الأبعاد',
 
-    programsEyebrow: '{count} أقسام كل أسبوع',
-    programsTitle: 'اختر قسمًا لطفلك',
-    programsText: 'يُعقد كل قسم مرة في الأسبوع في مخابرنا. صفِّ حسب اليوم لتجد الموعد المناسب لعائلتك.',
+    programsEyebrow: 'سبعة أنشطة',
+    programsTitle: 'ما سيعيشه طفلك',
+    programsText: 'من أول مركبة ليغو إلى المسابقات الدولية: سبعة أنشطة يتابعها الأطفال تباعًا أو يجمعون بينها.',
     perMonth: 'د.ت/شهر',
     allDays: 'كل الأيام',
     noClasses: 'سيتم الإعلان عن الأقسام قريبًا.',

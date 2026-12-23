@@ -18,13 +18,28 @@ export const LegalPage: React.FC<{ kind: 'privacy' | 'terms' }> = ({ kind }) => 
   useEffect(() => window.scrollTo({ top: 0 }), [kind]);
 
   const fullAddress = [pick(address.street, lang), pick(address.city, lang)].filter(Boolean).join(', ');
-  const values: Record<string, string> = {
+  const email = legal.privacyEmail || contact.email;
+  const link = 'text-sky-700 font-semibold hover:underline';
+  // Phone and email are links families can tap
+  const values: Record<string, React.ReactNode> = {
     club: legalName,
     controller: legal.controller,
     registration: legal.registration,
     address: pick(address.street, lang) ? fullAddress : '',
-    email: legal.privacyEmail || contact.email,
-    phone: contact.phone ? ltr(contact.phone) : '',
+    email: email ? (
+      <a href={`mailto:${email}`} className={link}>
+        {ltr(email)}
+      </a>
+    ) : (
+      ''
+    ),
+    phone: contact.phone ? (
+      <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className={link}>
+        {ltr(contact.phone)}
+      </a>
+    ) : (
+      ''
+    ),
     retention: pick(legal.retention, lang),
     courts: pick(legal.courts, lang)
   };

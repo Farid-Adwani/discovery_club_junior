@@ -2,7 +2,6 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Code2,
-  Cpu,
   Trophy,
   Wrench,
   Zap,
@@ -23,7 +22,7 @@ import { hasContactInfo, landingCoaches } from './sections';
 import { hasMap, mapsLink, pick, publishedFaq, whatsappLink } from '../../data/siteContent';
 import { DEFAULT_HERO_PHOTOS, DEFAULT_HIGHLIGHT, DEFAULT_POLAROID } from '../../data/landingDefaults';
 import { useLandingT, useSite } from '../common/siteHooks';
-import { CLASS_DEFAULT_IMAGE, WEEK_DAYS, WeekDay } from '../../types';
+import { WEEK_DAYS } from '../../types';
 import { weekdayName } from '../../utils/schedule';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useIntroOpened } from '../common/IntroReveal';
@@ -32,6 +31,8 @@ import { photoSrcSet } from './photo';
 import { CountUp, Reveal } from './RoboticsArt';
 import { FloatingDoodles, GearDoodle, Ribbon, SectionTitle, SparkDoodle, Sticker, Squiggle } from './Decor';
 import { CircuitTraces, CodeArt, CompeteArt, ElectronicsArt, MechanicsArt, PanelScrews, RobotMascot } from './LabArt';
+import { CoachTeam } from './CoachTeam';
+import { ActivitiesSection } from './ActivitiesSection';
 import { CodeRobotGame } from './CodeRobotGame';
 import { HeroCollage } from './HeroCollage';
 import { useLanguage, useT } from '../../i18n';
@@ -70,7 +71,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
   const site = useSite();
   const { locale, lang } = useLanguage();
 
-  const [dayFilter, setDayFilter] = useState<'all' | WeekDay>('all');
   const [trial, setTrial] = useState(() => {
     const cls = pendingTrialClass;
     pendingTrialClass = '';
@@ -103,12 +103,7 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
     seconds: secondsLeft % 60
   };
 
-  // Public classes, sorted by day of the week then start time
-  const classDays = WEEK_DAYS.filter((d) => groups.some((g) => g.dayOfWeek === d));
-  const shownClasses = groups
-    .filter((g) => dayFilter === 'all' || g.dayOfWeek === dayFilter)
-    .sort((a, b) => WEEK_DAYS.indexOf(a.dayOfWeek) - WEEK_DAYS.indexOf(b.dayOfWeek) || a.timeSlot.localeCompare(b.timeSlot));
-
+  // Classes for the trial form's class list, sorted by day of the week then start time
   const shownClassesAll = [...groups].sort((a, b) => WEEK_DAYS.indexOf(a.dayOfWeek) - WEEK_DAYS.indexOf(b.dayOfWeek) || a.timeSlot.localeCompare(b.timeSlot));
 
   const goRegister = () => navigateTo('register-parent');
@@ -161,7 +156,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
   const faq = publishedFaq(site);
   const testimonials = site.testimonials;
   // Same rules as the header's section links (sections.ts)
-  const coaches = landingCoaches(trainers);
   const waHref = whatsappLink(site, t('whatsappHello'));
   const canBookTrial = !!(contact.whatsapp || contact.email);
   const hasContact = hasContactInfo(site);
@@ -195,10 +189,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
   };
   const inputClass =
     'w-full px-4 py-3 bg-paper border border-line rounded-2xl text-sm font-semibold text-heading placeholder-muted focus:outline-none focus:border-brand focus:bg-white';
-
-  const ageLabel = (min?: number, max?: number) =>
-    min && max ? t('ageRange', { min, max }) : min ? t('agePlus', { min }) : max ? t('ageRange', { min: 3, max }) : '';
-  const levelLabel = { beginner: t('levelBeginner'), intermediate: t('levelIntermediate'), advanced: t('levelAdvanced') };
 
   // The four steps, each on its own pastel card with an icon badge sitting on the top edge
   const steps = [
@@ -391,133 +381,24 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
         </section>
       )}
 
-      {/* 3. CLASSES WITH DAY FILTER (the section keeps its "programs" anchor for the menu links) */}
+      {/* 3. THE CLUB'S ACTIVITIES (the section keeps its "programs" anchor for the menu links) */}
       {show('programs') && (
         <section id="programs" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 scroll-mt-24">
           <Reveal className="space-y-6">
-            <SectionTitle kicker={t('programsEyebrow', { count: groups.length })} title={t('programsTitle')} text={t('programsText')} />
-            {classDays.length > 1 && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {(['all', ...classDays] as const).map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setDayFilter(d)}
-                    aria-pressed={dayFilter === d}
-                    className={`px-5 py-2 rounded-full text-sm font-semibold transition-all cursor-pointer ${
-                      dayFilter === d ? 'bg-brand text-white shadow-[0_8px_20px_-10px_rgba(193,30,61,0.8)]' : 'bg-white text-heading/75 border border-line hover:border-brand/40 hover:text-brand'
-                    }`}
-                  >
-                    {d === 'all' ? t('allDays') : weekdayName(d, locale)}
-                  </button>
-                ))}
-              </div>
-            )}
+            <SectionTitle kicker={t('programsEyebrow')} title={t('programsTitle')} text={t('programsText')} />
           </Reveal>
 
-          {shownClasses.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted rounded-[28px] border-2 border-dashed border-line bg-white/60">{t('noClasses')}</p>
-          ) : (
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              <AnimatePresence mode="popLayout">
-                {shownClasses.map((g, i) => (
-                  <motion.article
-                    layout
-                    key={g.id}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.92 }}
-                    transition={{ delay: i * 0.06 }}
-                    className={`group relative ${cardSoft} p-2.5 flex flex-col transition-transform duration-300 hover:-translate-y-1.5`}
-                  >
-                    <div className="relative aspect-[16/10] rounded-[22px] overflow-hidden bg-wash">
-                      <img
-                        src={g.imageUrl || CLASS_DEFAULT_IMAGE}
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute top-3 start-3 end-3 flex flex-wrap gap-1.5 text-[11px] font-bold">
-                        {ageLabel(g.ageMin, g.ageMax) && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-heading shadow-sm">
-                            <Users className="w-3 h-3 text-brand" />
-                            {ageLabel(g.ageMin, g.ageMax)}
-                          </span>
-                        )}
-                        {g.level && <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#fff1d2] text-[#7a4b00] shadow-sm">{levelLabel[g.level]}</span>}
-                      </div>
-                    </div>
-                    <div className="px-3.5 pt-4 pb-3 flex flex-col gap-3 flex-1">
-                      <div className="flex flex-wrap gap-2 text-xs font-semibold text-muted">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-paper border border-line">{weekdayName(g.dayOfWeek, locale)}</span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper border border-line font-mono text-[11px]" dir="ltr">
-                          <Clock className="w-3 h-3" />
-                          {g.timeSlot}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-[1.45rem] font-semibold text-heading leading-snug">{g.name}</h3>
-                      {g.description && <p className="text-sm text-muted leading-relaxed">{g.description}</p>}
-                      {g.room && (
-                        <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
-                          <MapPin className="w-3.5 h-3.5 text-brand" />
-                          {g.room}
-                        </p>
-                      )}
-                      <div className="mt-auto pt-4 border-t border-dashed border-line flex items-end justify-between gap-3">
-                        <div>
-                          <span className="font-display text-3xl font-semibold text-brand">{g.pricePerMonth}</span>{' '}
-                          <span className="text-xs font-semibold text-muted">{t('perMonth')}</span>
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 font-hand text-xl text-heading/70">
-                          <Cpu className="w-4 h-4 text-brand/70" />
-                          {t('kitIncluded')}
-                        </span>
-                      </div>
-                      <button onClick={goRegister} className="pill-primary w-full justify-center py-3 text-sm">
-                        {t('registerChild')}
-                        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                      </button>
-                      {canBookTrial && trialReachable && (
-                        <button
-                          onClick={() => goTrial(g.name)}
-                          className="pill-outline w-full justify-center py-2.5 text-sm"
-                        >
-                          {t('tryFree')}
-                        </button>
-                      )}
-                    </div>
-                  </motion.article>
-                ))}
-              </AnimatePresence>
-            </motion.div>
-          )}
+          <ActivitiesSection />
         </section>
       )}
 
       {/* 4. COACHES */}
-      {show('coaches') && coaches.length > 0 && (
+      {show('coaches') && (
         <section id="coaches" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 scroll-mt-24">
           <Reveal>
             <SectionTitle kicker={t('coachesEyebrow')} title={t('coachesTitle')} text={t('coachesText')} />
           </Reveal>
-          <div className="flex flex-wrap justify-center gap-6">
-            {coaches.map((c, i) => (
-              <Reveal key={c.name + i} delay={Math.min(i, 6) * 0.06} y={20} className="w-[calc(50%-0.75rem)] sm:w-60">
-                <div className={`h-full rounded-[28px] ${COACH_BG[i % COACH_BG.length]} p-6 text-center`}>
-                  <div className="mx-auto w-fit rounded-full border-2 border-dashed border-brand/40 p-1.5">
-                    {c.photo ? (
-                      <img src={c.photo} alt="" loading="lazy" decoding="async" width={112} height={112} className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white" />
-                    ) : (
-                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white text-brand grid place-items-center font-display text-3xl font-semibold" aria-hidden="true">
-                        {c.name.trim().charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-heading leading-tight">{c.name}</h3>
-                  {c.role && <p className="mt-1 text-sm text-muted">{c.role}</p>}
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <CoachTeam />
         </section>
       )}
 
