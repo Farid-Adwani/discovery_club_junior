@@ -2057,7 +2057,9 @@ adminRouter.put(
     // The coach's sign-in account follows the new email (same password), so they keep their access
     if (previous?.email && trainer.email !== previous.email) {
       const old = await findAccountByEmail(previous.email);
-      if (old && madeByClub(old)) await changeAccountEmail(old.id, trainer.email);
+      if (old && madeByClub(old) && !(await changeAccountEmail(old.id, trainer.email))) {
+        throw new HttpError(409, 'Another account already uses this email, so the coach’s sign-in could not move to it. Choose a different email.');
+      }
     }
     await col('trainers').doc(trainer.id).set(trainer);
     await replacedImage(previous?.avatar, trainer.avatar);
