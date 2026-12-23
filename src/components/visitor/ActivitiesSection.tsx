@@ -1,28 +1,29 @@
 import React, { useState } from 'react';
-import { ArrowRight, Bot, Box, ChevronDown, Compass, Cpu, Globe, Trophy, Zap } from 'lucide-react';
+import { ArrowRight, Plus, Trophy } from 'lucide-react';
 import { useT } from '../../i18n';
 import { activitiesMessages } from '../../i18n/messages/activities';
-import { CodeArt, ElectronicsArt, MechanicsArt, CompeteArt } from './LabArt';
+import { AdvancedArt, ArduinoArt, Design3dArt, ElectronicsArt, GlobeArt, LegoArt, TrophyArt } from './ActivityArt';
 import { Reveal } from './RoboticsArt';
 
 type Key = keyof (typeof activitiesMessages)['en'];
 
-/** The club's seven activities. `items` are the level (L) or challenge (C) message keys, in order. */
-const ACTIVITIES: { n: number; bg: string; icon: React.ElementType; art?: React.ReactNode; kind: 'L' | 'C'; count: number }[] = [
-  { n: 1, bg: 'bg-pastel-rose', icon: Bot, art: <MechanicsArt />, kind: 'L', count: 3 },
-  { n: 2, bg: 'bg-pastel-sky', icon: Cpu, art: <CodeArt />, kind: 'L', count: 3 },
-  { n: 3, bg: 'bg-pastel-sun', icon: Zap, art: <ElectronicsArt />, kind: 'L', count: 3 },
-  { n: 4, bg: 'bg-pastel-mint', icon: Box, kind: 'L', count: 3 },
-  { n: 5, bg: 'bg-pastel-lilac', icon: Compass, kind: 'L', count: 3 },
-  { n: 6, bg: 'bg-pastel-rose', icon: Trophy, art: <CompeteArt />, kind: 'C', count: 5 },
-  { n: 7, bg: 'bg-pastel-sky', icon: Globe, kind: 'C', count: 2 }
+/** The club's seven activities. Levels (L) or challenges (C) are message keys a{n}L1…, a{n}C1… */
+const ACTIVITIES: { n: number; bg: string; art: React.ReactNode; kind: 'L' | 'C'; count: number; badge?: 'national' | 'international' }[] = [
+  { n: 1, bg: 'from-[#b5173a] to-[#8f1030]', art: <LegoArt />, kind: 'L', count: 3 },
+  { n: 2, bg: 'from-[#2f3478] to-[#1e2257]', art: <ArduinoArt />, kind: 'L', count: 3 },
+  { n: 3, bg: 'from-[#0f8a7c] to-[#0a6a62]', art: <ElectronicsArt />, kind: 'L', count: 3 },
+  { n: 4, bg: 'from-[#6a45b5] to-[#4a2f8f]', art: <Design3dArt />, kind: 'L', count: 3 },
+  { n: 6, bg: 'from-[#cf4a22] to-[#a8381a]', art: <TrophyArt />, kind: 'C', count: 5, badge: 'national' },
+  { n: 7, bg: 'from-[#2f63b8] to-[#214b96]', art: <GlobeArt />, kind: 'C', count: 2, badge: 'international' },
+  { n: 5, bg: 'from-[#1a3a5a] to-[#122b45]', art: <AdvancedArt />, kind: 'L', count: 3 }
 ];
 
-/** Illustration of a card: a lab drawing, or a big icon on a dotted blueprint when there is no drawing */
-const Illustration: React.FC<{ icon: React.ElementType; art?: React.ReactNode }> = ({ icon: Icon, art }) => (
-  <div className="relative h-32 rounded-2xl bg-white/70 border-2 border-dashed border-brand/15 p-2 overflow-hidden" aria-hidden="true">
-    <div className="absolute inset-0 paper-dots opacity-50" />
-    <div className="relative h-full grid place-items-center">{art ?? <Icon className="w-16 h-16 text-brand/70" strokeWidth={1.4} />}</div>
+const Picture: React.FC<{ bg: string; badge: string; children: React.ReactNode; className?: string }> = ({ bg, badge, children, className = '' }) => (
+  <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${bg} ${className}`} aria-hidden="true">
+    <span className="absolute top-3 start-3 z-10 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-heading shadow-sm">{badge}</span>
+    <svg viewBox="0 0 300 130" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
+      {children}
+    </svg>
   </div>
 );
 
@@ -31,67 +32,112 @@ export const ActivitiesSection: React.FC = () => {
   const [open, setOpen] = useState<number | null>(null);
   const tk = (k: string) => t(k as Key);
 
+  const card = (a: (typeof ACTIVITIES)[number], i: number) => {
+    const isOpen = open === a.n;
+    const wide = a.n === 5;
+    const badge = a.badge === 'national' ? t('badgeNational') : a.badge === 'international' ? t('badgeInternational') : wide ? t('badgeAdvanced') : t('levelsBadge', { n: a.count });
+    const tags = tk(`a${a.n}Tags`).split('|');
+    const items = (
+      <ol className="divide-y divide-line">
+        {Array.from({ length: a.count }, (_, j) => {
+          const id = `activity-${a.n}-${j}`;
+          return (
+            <li key={j} className="flex items-center gap-3 py-2.5 text-sm font-semibold text-heading">
+              <span className="grid place-items-center w-5 h-5 rounded-full bg-brand/10 text-[10px] font-bold text-brand shrink-0" dir="ltr">
+                {a.kind === 'L' ? j + 1 : '✦'}
+              </span>
+              <span id={id}>{tk(`a${a.n}${a.kind}${j + 1}`)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    );
+    const toggle = (
+      <button
+        type="button"
+        onClick={() => setOpen(isOpen ? null : a.n)}
+        aria-expanded={isOpen}
+        className="w-full flex items-center justify-between gap-3 border-t border-line pt-3 text-sm font-semibold text-heading cursor-pointer"
+      >
+        <span>{a.kind === 'L' ? t('levelsLabel') : t('challengesLabel')}</span>
+        <Plus className={`w-4 h-4 text-brand transition-transform ${isOpen ? 'rotate-45' : ''}`} />
+      </button>
+    );
+    const info = (
+      <>
+        <h3 className="font-display text-2xl font-semibold text-heading leading-snug">{tk(`a${a.n}Name`)}</h3>
+        <p className="text-sm text-muted leading-relaxed">{tk(`a${a.n}Desc`)}</p>
+        <div className="rounded-2xl bg-paper px-4 py-3">
+          <p className="text-xs font-bold text-brand">{t('toolsUse')}</p>
+          <p className="mt-1 text-xs text-muted leading-relaxed">{tk(`a${a.n}Tools`)}</p>
+        </div>
+      </>
+    );
+    const chips = (
+      <ul className="flex flex-wrap gap-1.5">
+        {tags.map((x) => (
+          <li key={x} className="rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-muted">
+            {x}
+          </li>
+        ))}
+      </ul>
+    );
+    if (wide)
+      return (
+        <Reveal key={a.n} y={20} className="md:col-span-2 lg:col-span-3">
+          <article className="rounded-[28px] bg-white soft-shadow p-3 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-5">
+            <Picture bg={a.bg} badge={badge} className="min-h-44">{a.art}</Picture>
+            <div className="p-2 sm:p-4 grid sm:grid-cols-2 gap-5">
+              <div className="space-y-3">{info}</div>
+              <div className="flex flex-col gap-3">
+                {toggle}
+                {isOpen && items}
+                <div className="mt-auto">{chips}</div>
+              </div>
+            </div>
+          </article>
+        </Reveal>
+      );
+    return (
+      <Reveal key={a.n} delay={(i % 3) * 0.08} y={20}>
+        <article className="h-full rounded-[28px] bg-white soft-shadow p-3 flex flex-col gap-4">
+          <Picture bg={a.bg} badge={badge} className="aspect-[300/130]">{a.art}</Picture>
+          <div className="px-2 pb-2 flex flex-col gap-3 flex-1">
+            {info}
+            <div className="mt-auto space-y-3">
+              {toggle}
+              {isOpen && items}
+              {chips}
+            </div>
+          </div>
+        </article>
+      </Reveal>
+    );
+  };
+
   return (
     <>
       <p className="max-w-3xl mx-auto text-center text-sm text-muted leading-relaxed">{t('placement')}</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        {ACTIVITIES.map((a, i) => {
-          const isOpen = open === a.n;
-          const label = a.kind === 'L' ? t('levelsLabel') : t('challengesLabel');
-          return (
-            <Reveal key={a.n} delay={(i % 3) * 0.08} y={20}>
-              <article className={`h-full rounded-[28px] ${a.bg} p-5 flex flex-col gap-4`}>
-                <Illustration icon={a.icon} art={a.art} />
-                <h3 className="font-display text-2xl font-semibold text-heading leading-snug">{tk(`a${a.n}Name`)}</h3>
-                <p className="text-sm text-muted leading-relaxed">{tk(`a${a.n}Desc`)}</p>
-                <dl className="space-y-2.5 text-sm">
-                  <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-brand">{t('toolsLabel')}</dt>
-                    <dd className="text-heading/80 leading-relaxed">{tk(`a${a.n}Tools`)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] font-bold uppercase tracking-wide text-brand">{t('skillsLabel')}</dt>
-                    <dd className="text-heading/80 leading-relaxed">{tk(`a${a.n}Skills`)}</dd>
-                  </div>
-                </dl>
-                <div className="mt-auto rounded-2xl bg-white/80">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(isOpen ? null : a.n)}
-                    aria-expanded={isOpen}
-                    aria-controls={`activity-${a.n}`}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-heading cursor-pointer"
-                  >
-                    <span>{label}</span>
-                    <ChevronDown className={`w-4 h-4 text-brand transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  {isOpen && (
-                    <ol id={`activity-${a.n}`} className="px-4 pb-4 space-y-1.5 text-sm text-heading/80">
-                      {Array.from({ length: a.count }, (_, j) => (
-                        <li key={j} className="flex gap-2.5">
-                          {a.kind === 'L' && <span className="font-mono text-xs font-bold text-brand pt-0.5" dir="ltr">{j + 1}.</span>}
-                          {a.kind === 'C' && <span className="mt-2 w-1.5 h-1.5 rounded-full bg-brand shrink-0" aria-hidden="true" />}
-                          <span>{tk(`a${a.n}${a.kind}${j + 1}`)}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </div>
-              </article>
-            </Reveal>
-          );
-        })}
-      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">{ACTIVITIES.map(card)}</div>
       <Progression />
     </>
   );
 };
 
-/** The levels of each track, left to right, and what a child needs to compete */
+/** The learning paths, as in the club's diagram: four tracks, three levels each, then the competitions */
+const TRACKS: { name: Key; first: number }[] = [
+  { name: 'a2Name', first: 1 },
+  { name: 'a3Name', first: 4 },
+  { name: 'a4Name', first: 7 },
+  { name: 'a1Name', first: 10 }
+];
+const LEVEL_TINT = ['bg-[#f8eeee]', 'bg-[#f6e6e7]', 'bg-[#f8dfe3]'];
+
+const Arrow: React.FC<{ teal?: boolean }> = ({ teal }) => <ArrowRight className={`w-5 h-5 shrink-0 rtl:rotate-180 ${teal ? 'text-[#0f766e]' : 'text-brand'}`} aria-hidden="true" />;
+
 const Progression: React.FC = () => {
   const t = useT(activitiesMessages);
   const tk = (k: string) => t(k as Key);
-  const tracks = ACTIVITIES.filter((a) => a.kind === 'L');
   return (
     <Reveal y={20}>
       <div className="rounded-[28px] bg-white soft-shadow p-5 sm:p-8 space-y-6">
@@ -99,26 +145,58 @@ const Progression: React.FC = () => {
           <h3 className="font-display text-2xl sm:text-3xl font-semibold text-heading">{t('progTitle')}</h3>
           <p className="text-sm text-muted leading-relaxed">{t('progText')}</p>
         </div>
-        <ul className="space-y-3">
-          {tracks.map((a) => (
-            <li key={a.n} className={`rounded-2xl ${a.bg} px-4 py-3 flex flex-col lg:flex-row lg:items-center gap-3`}>
-              <span className="lg:w-44 shrink-0 font-display text-lg font-semibold text-heading">{tk(`a${a.n}Name`)}</span>
-              {/* the arrows follow the reading direction: left to right in English and French, right to left in Arabic */}
-              <div className="flex flex-wrap items-center gap-2">
-                {Array.from({ length: a.count }, (_, j) => (
+
+        <div className="overflow-x-auto">
+          <div className="min-w-[760px] grid grid-cols-[9rem_1.5rem_1fr_1.5rem_1fr_1.5rem_1fr_1.5rem_1.25fr] gap-y-2 items-center text-sm">
+            {/* column titles */}
+            <div className="text-xs font-bold uppercase tracking-wide text-brand text-center">{t('progTrainingCol')}</div>
+            <div />
+            {[1, 2, 3].map((n) => (
+              <React.Fragment key={n}>
+                <div className="text-xs font-bold uppercase tracking-wide text-brand text-center">{t('progLevel', { n })}</div>
+                <div />
+              </React.Fragment>
+            ))}
+            <div className="text-xs font-bold uppercase tracking-wide text-brand text-center">{t('progCompetitionsCol')}</div>
+
+            {TRACKS.map((r, i) => (
+              <React.Fragment key={r.name}>
+                <div className="rounded-2xl bg-[#2e2430] text-white font-bold text-center px-3 py-5">{tk(r.name)}</div>
+                {[0, 1, 2].map((j) => (
                   <React.Fragment key={j}>
-                    {j > 0 && <ArrowRight className="w-4 h-4 text-brand shrink-0 rtl:rotate-180" aria-hidden="true" />}
-                    <div className="rounded-xl bg-white/85 px-3 py-1.5 text-xs sm:text-sm text-heading">
-                      <span className="font-mono text-[10px] font-bold text-brand block">{t('progLevel', { n: j + 1 })}</span>
-                      {tk(`a${a.n}L${j + 1}`)}
-                      {a.n === 1 && j === 0 && <span className="mt-1 block text-[10px] font-bold text-[#7a4b00] bg-[#fff1d2] rounded-full px-2 py-0.5 w-fit">{t('progNational')}</span>}
-                    </div>
+                    <div className="flex justify-center"><Arrow /></div>
+                    <div className={`rounded-2xl ${LEVEL_TINT[j]} text-heading text-center px-3 py-5 min-h-[4.5rem] grid place-items-center`}>{tk(`d${r.first + j}`)}</div>
                   </React.Fragment>
                 ))}
-              </div>
-            </li>
-          ))}
-        </ul>
+                {i < 3 ? (
+                  <div className="flex justify-center">
+                    <Arrow teal />
+                  </div>
+                ) : (
+                  <div />
+                )}
+                {i === 0 && (
+                  <div className="row-span-3 col-start-9 row-start-2 self-stretch ms-2 rounded-2xl bg-[#dff1ef] p-4 text-center grid place-content-center gap-3">
+                    <div className="font-display text-xl font-bold text-[#0f766e] leading-tight">{t('progIntl')}</div>
+                    <div>
+                      <div className="font-bold text-heading">{t('progIntlSkills')}</div>
+                      <div className="text-muted">{t('progIntlSkillsList')}</div>
+                    </div>
+                  </div>
+                )}
+                {i === 3 && <div className="col-start-9 ms-2 rounded-2xl bg-[#f3f1f5] text-center text-sm px-3 py-4 text-heading"><b>{t('progLegoNote')}</b></div>}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#fde9ec] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+          <span className="font-bold uppercase text-brand text-sm sm:w-32 shrink-0">{t('progAnyTrack')}</span>
+          <span className="font-bold text-heading flex-1">{t('progAnyTrackText')}</span>
+          <Arrow />
+          <span className="rounded-2xl bg-brand text-white font-display text-lg font-bold px-5 py-3 text-center">{t('progNationalComp')}</span>
+        </div>
+
         <div className="rounded-2xl bg-paper border border-line p-4 sm:p-5 space-y-1.5">
           <h4 className="font-display text-xl font-semibold text-heading flex items-center gap-2">
             <Trophy className="w-5 h-5 text-brand" aria-hidden="true" />
