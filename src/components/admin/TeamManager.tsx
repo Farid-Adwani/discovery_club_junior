@@ -33,6 +33,7 @@ import { useLanguage, useT } from '../../i18n';
 import { teamMessages } from '../../i18n/messages/team';
 import { api } from '../../api';
 import { ageOf } from '../../utils/age';
+import { resizePhoto } from '../../utils/image';
 import { fromISODate, weekdayName } from '../../utils/schedule';
 import { isValidEmail, isValidPhone } from '../../utils/contact';
 import { whatsappLink } from '../../utils/payments';
@@ -123,7 +124,7 @@ const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
 
 /** Admin "Team" tab: the club team, and every sign-in account (create admins, coaches and parents). */
 export const TeamManager: React.FC = () => {
-  const { trainers, staffMembers, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
+  const { updateTrainer, trainers, staffMembers, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
   const t = useT(teamMessages);
   const { locale } = useLanguage();
   const confirm = useConfirm();
@@ -133,6 +134,7 @@ export const TeamManager: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<'all' | Role>('all');
   const [search, setSearch] = useState('');
   const [staffDraft, setStaffDraft] = useState<StaffDraft | null>(null);
+  const [coachDraft, setCoachDraft] = useState<Trainer | null>(null);
   const [accountDraft, setAccountDraft] = useState<AccountDraft | null>(null);
   const [created, setCreated] = useState<{ account: AccountSummary; password: string } | null>(null);
   const [passwordFor, setPasswordFor] = useState<AccountSummary | null>(null);
@@ -369,6 +371,14 @@ export const TeamManager: React.FC = () => {
                             <LoginBadge email={tr.email} onCreate={() => openCreate({ role: 'trainer', name: tr.name, email: tr.email, phone: tr.phone || '' })} />
                           </div>
                         </div>
+                        <button
+                          onClick={() => setCoachDraft({ ...tr })}
+                          aria-label={t('editCoach')}
+                          title={t('editCoach')}
+                          className="shrink-0 p-1.5 btn-duo-secondary cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5 text-slate-600" />
+                        </button>
                         <button
                           onClick={() => setScheduleFor(tr)}
                           className="shrink-0 px-2.5 py-1.5 btn-duo-secondary text-[11px] font-black flex items-center gap-1 cursor-pointer"
@@ -618,6 +628,76 @@ export const TeamManager: React.FC = () => {
             if (ok) setChildrenFor(null);
           }}
         />
+      )}
+
+      {/* Edit a coach: name, role, phone and photo */}
+      {coachDraft && (
+        <Modal onClose={() => setCoachDraft(null)}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setIsSaving(true);
+              try {
+                await updateTrainer({ ...coachDraft, name: coachDraft.name.trim(), specialty: coachDraft.specialty?.trim() || undefined });
+                setCoachDraft(null);
+              } finally {
+                setIsSaving(false);
+              }
+            }}
+            className="space-y-3 text-xs font-bold text-slate-700"
+          >
+            <h4 className="text-base font-black text-slate-900">{t('editCoach')}</h4>
+            <div className="flex items-center gap-3">
+              <Avatar id={coachDraft.id} name={coachDraft.name} photo={coachDraft.avatar || undefined} size="w-16 h-16" />
+              <div className="flex flex-wrap gap-2">
+                <label className="px-3 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+                  {t('choosePhoto')}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        const avatar = await resizePhoto(file, 320);
+                        setCoachDraft((d) => (d ? { ...d, avatar } : d));
+                      } catch {
+                        showToast('This file is not an image', 'error');
+                      }
+                    }}
+                  />
+                </label>
+                {coachDraft.avatar && (
+                  <button type="button" onClick={() => setCoachDraft({ ...coachDraft, avatar: '' })} className="px-3 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+                    {t('removePhoto')}
+                  </button>
+                )}
+              </div>
+            </div>
+            <label className="block space-y-1">
+              <span>{t('name')}</span>
+              <input required maxLength={120} value={coachDraft.name} onChange={(e) => setCoachDraft({ ...coachDraft, name: e.target.value })} className={inputCls} />
+            </label>
+            <label className="block space-y-1">
+              <span>{t('coachRoleLabel')}</span>
+              <input maxLength={200} value={coachDraft.specialty ?? coachDraft.specialization ?? ''} onChange={(e) => setCoachDraft({ ...coachDraft, specialty: e.target.value })} className={inputCls} />
+            </label>
+            <label className="block space-y-1">
+              <span>{t('phoneLabel')}</span>
+              <input maxLength={40} dir="ltr" value={coachDraft.phone} onChange={(e) => setCoachDraft({ ...coachDraft, phone: e.target.value })} className={inputCls} />
+            </label>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setCoachDraft(null)} className="px-3.5 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+                {t('cancel')}
+              </button>
+              <button type="submit" disabled={isSaving} className="px-4 py-2 btn-duo-green text-xs font-black cursor-pointer disabled:opacity-60">
+                {t('save')}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* Add / edit worker */}
