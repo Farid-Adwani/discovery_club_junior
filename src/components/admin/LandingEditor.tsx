@@ -5,6 +5,14 @@ import { useConfirm } from '../common/ConfirmProvider';
 import { useLanguage, useT } from '../../i18n';
 import { landingMessages } from '../../i18n/messages/landing';
 import { visitorMessages } from '../../i18n/messages/visitor';
+import { activitiesMessages } from '../../i18n/messages/activities';
+import { commonMessages } from '../../i18n/messages/common';
+import { siteMessages } from '../../i18n/messages/site';
+import { pagesMessages } from '../../i18n/messages/pages';
+
+/** The default wording of a landing text, from the visitor page or the activities section */
+const defaultText = (lang: 'en' | 'fr' | 'ar', key: string): string =>
+  [visitorMessages, activitiesMessages, commonMessages, siteMessages, pagesMessages].map((m) => (m[lang] as Record<string, string>)[key]).find(Boolean) || '';
 import { CLUB_STATS } from '../../data/initialData';
 import { ClubDetailsEditor, FaqEditor, FromDatabase, HeroPhotosEditor, LegalEditor, TestimonialsEditor } from './landing/ContentEditors';
 import { TimelineEditor } from './landing/TimelineEditor';
@@ -89,7 +97,7 @@ export const LandingEditor: React.FC<{ onOpenSection?: (section: 'groups' | 'tea
   const fieldLabel = (key: string) => {
     const own = `f_${key}`;
     if (own in landingMessages[uiLang]) return t(own as keyof (typeof landingMessages)['en']);
-    const wording = visitorMessages[uiLang][key as keyof (typeof visitorMessages)['fr']] || key;
+    const wording = defaultText(uiLang, key) || key;
     return `“${wording.length > 60 ? `${wording.slice(0, 57)}…` : wording}”`;
   };
 
@@ -97,7 +105,7 @@ export const LandingEditor: React.FC<{ onOpenSection?: (section: 'groups' | 'tea
 
   const field = (key: string) => {
     const value = texts[key] || '';
-    const fallback = visitorMessages[lang][key as keyof (typeof visitorMessages)['fr']] || '';
+    const fallback = defaultText(lang, key);
     const changed = !!value.trim();
     const common = {
       value,

@@ -1,3 +1,4 @@
+import { ACTIVITY_CLASSES } from './activityClasses';
 import { Trainer, Group, Student, Product, ProductOrder, SessionRecord, MaterialRequest } from '../types';
 
 // Photos live in /public/photos so their URLs are stable and can be stored in the database
@@ -72,6 +73,7 @@ export const INITIAL_TRAINERS: Trainer[] = [
 ];
 
 export const INITIAL_GROUPS: Group[] = [
+  ...ACTIVITY_CLASSES,
   {
     id: 'grp-rob-sat-am',
     name: 'Robotics Juniors - Alpha',

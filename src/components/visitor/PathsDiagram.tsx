@@ -1,5 +1,6 @@
 import React from 'react';
-import { useLanguage, useT } from '../../i18n';
+import { useLanguage } from '../../i18n';
+import { useOverridableT } from '../common/siteHooks';
 import { activitiesMessages } from '../../i18n/messages/activities';
 import { Reveal } from './RoboticsArt';
 
@@ -67,7 +68,7 @@ const ColHead: React.FC<{ x: number; text: string }> = ({ x, text }) => (
 
 /** Learning paths: which levels lead to which competitions, drawn as a flow from left to right */
 export const PathsDiagram: React.FC = () => {
-  const t = useT(activitiesMessages);
+  const t = useOverridableT(activitiesMessages);
   const { lang } = useLanguage();
   // In Arabic the "+" stays at the start of the line (right side) thanks to a right-to-left isolate
   const plus = (x: string) => (lang === 'ar' ? `\u2067+ ${x}\u2069` : `+ ${x}`);
@@ -172,7 +173,7 @@ export const PathsDiagram: React.FC = () => {
 
         {/* the same thing in words */}
         <div className="space-y-3">
-          <h4 className="font-display text-xl sm:text-2xl font-semibold text-brand">{t('nextTitle')}</h4>
+          <h4 className="font-display text-xl sm:text-2xl font-semibold text-brand">{t('pathsNextTitle')}</h4>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {[
               { goal: 'goLego', need: ['needLego'], c: TRACK.lego },

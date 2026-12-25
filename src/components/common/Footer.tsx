@@ -9,7 +9,7 @@ import { museumMessages } from '../../i18n/messages/museum';
 import type { PublicPage } from '../../utils/routes';
 import { PageLink } from './PageLink';
 import { mapsLink, pick, whatsappLink } from '../../data/siteContent';
-import { useLandingT, useSite } from './siteHooks';
+import { useLandingT, useSite, useOverridableT } from './siteHooks';
 import { WhatsAppIcon } from '../visitor/WhatsAppButton';
 import { ArrowUp, ArrowUpRight, Clock, Cpu, Code2, Facebook, Instagram, Mail, MapPin, Phone, Trophy, Bot } from 'lucide-react';
 
@@ -23,9 +23,9 @@ const TRACKS = [
 /** Site footer: brand, quick links, programs and contact on a charcoal band with a crimson accent. */
 export const Footer: React.FC = () => {
   const { landing } = useApp();
-  const t = useT(commonMessages);
-  const ts = useT(siteMessages);
-  const tp = useT(pagesMessages);
+  const t = useOverridableT(commonMessages);
+  const ts = useOverridableT(siteMessages);
+  const tp = useOverridableT(pagesMessages);
   const tm = useT(museumMessages);
   const tv = useLandingT();
   const site = useSite();

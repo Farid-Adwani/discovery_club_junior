@@ -26,6 +26,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { NotificationBell } from './NotificationBell';
 import { useT } from '../../i18n';
 import { commonMessages } from '../../i18n/messages/common';
+import { useOverridableT } from './siteHooks';
 import { siteMessages } from '../../i18n/messages/site';
 import { NAV_PAGE, NavSectionId, useNavSections } from '../visitor/sections';
 import { rememberReturn } from '../museum/returnTo';
@@ -93,9 +94,9 @@ function useDismiss(ref: React.RefObject<HTMLElement | null>, open: boolean, clo
  */
 export const Header: React.FC = () => {
   const { currentPage, navigateTo, currentUser, logout } = useApp();
-  const t = useT(commonMessages);
-  const ts = useT(siteMessages);
-  const tp = useT(pagesMessages);
+  const t = useOverridableT(commonMessages);
+  const ts = useOverridableT(siteMessages);
+  const tp = useOverridableT(pagesMessages);
   const sectionIds = useNavSections();
   const sectionsKey = sectionIds.join(',');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);

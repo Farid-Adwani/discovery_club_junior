@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useT } from '../../i18n';
+import { useApp } from '../../context/AppContext';
+import { useOverridableT } from '../common/siteHooks';
 import { activitiesMessages } from '../../i18n/messages/activities';
 import { AdvancedArt, ArduinoArt, Design3dArt, ElectronicsArt, GlobeArt, LegoArt, TrophyArt } from './ActivityArt';
 import { PathsDiagram } from './PathsDiagram';
@@ -33,9 +34,14 @@ const Picture: React.FC<{ bg: string; badge: string; children: React.ReactNode; 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 export const ActivitiesSection: React.FC = () => {
-  const t = useT(activitiesMessages);
+  const t = useOverridableT(activitiesMessages);
   const [open, setOpen] = useState<string | null>(null);
   const tk = (k: string) => t(k as Key);
+  const { groups } = useApp();
+  // The activities are the classes act-1 … act-7 of Admin → Classes: one removed there is not shown (until they exist,
+  // all seven show). Their texts are edited in Admin → Landing page.
+  const actClass = (n: number) => groups.find((g) => g.id === `act-${n}`);
+  const hasActClasses = groups.some((g) => /^act-\d$/.test(g.id));
 
   /** What each card lists: the levels (title + what the child does), the five national events, or the international steps */
   const rowsOf = (n: number): Row[] => {
@@ -141,7 +147,7 @@ export const ActivitiesSection: React.FC = () => {
         ))}
       </nav>
       <div id="activities" className="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {ACTIVITIES.map(card)}
+        {ACTIVITIES.filter((a) => !hasActClasses || actClass(a.n)).map(card)}
       </div>
       <PathsDiagram />
     </>

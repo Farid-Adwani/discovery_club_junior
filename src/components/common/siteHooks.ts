@@ -10,13 +10,15 @@ export function useSite(): Site {
   return useMemo(() => resolveSite(landing.site), [landing.site]);
 }
 
-/** The public site's texts, with the wording changed in Admin → Landing page winning over the default one */
-export function useLandingT() {
+/** Texts of the public site: the default wording of `messages`, with the wording changed in Admin → Landing page winning */
+export function useOverridableT<M extends { en: Record<string, string>; fr: Record<string, string>; ar: Record<string, string> }>(messages: M) {
   const { landing } = useApp();
   const { lang } = useLanguage();
-  const tDefault = useT(visitorMessages);
+  const tDefault = useT(messages);
   return ((key, vars) => {
     const custom = landing.text?.[lang]?.[key];
     return custom ? custom.replace(/\{(\w+)\}/g, (m: string, name: string) => (vars && name in vars ? String(vars[name]) : m)) : tDefault(key, vars);
   }) as typeof tDefault;
 }
+
+export const useLandingT = () => useOverridableT(visitorMessages);

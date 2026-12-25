@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "seed:activities": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx server/seedActivities.ts",
     "seed:parent1": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx server/seedDemoParent.ts",
     "set-password": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx server/setPassword.ts",
     "timeline": "tsx server/buildTimeline.ts",

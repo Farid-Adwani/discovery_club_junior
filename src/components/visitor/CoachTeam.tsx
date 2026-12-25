@@ -1,5 +1,6 @@
 import React from 'react';
-import { useLanguage, useT, LOCALE_TAG } from '../../i18n';
+import { useLanguage, LOCALE_TAG } from '../../i18n';
+import { useOverridableT } from '../common/siteHooks';
 import { activitiesMessages } from '../../i18n/messages/activities';
 import { weekdayName } from '../../utils/schedule';
 import type { WeekDay } from '../../types';
@@ -38,7 +39,7 @@ const TEAM: { day: WeekDay; bg: string; coaches: { name: string; role: Role }[] 
 const CARD_BG = ['bg-pastel-rose', 'bg-pastel-sky', 'bg-pastel-sun', 'bg-pastel-mint', 'bg-pastel-lilac'];
 
 export const CoachTeam: React.FC = () => {
-  const t = useT(activitiesMessages);
+  const t = useOverridableT(activitiesMessages);
   const { lang } = useLanguage();
   const { trainers } = useApp();
   // A coach's photo comes from Admin → Team when a team member has the same name
