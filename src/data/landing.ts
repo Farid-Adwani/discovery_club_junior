@@ -29,16 +29,8 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
   {
     id: 'programs',
     keys: [
-      'programsEyebrow', 'programsTitle', 'programsText', 'a1Name', 'a1Desc', 'a1Tools', 'a1Tags', 'a1L1',
-      'a1L2', 'a1L3', 'a1S1', 'a1S2', 'a1S3', 'a2Name', 'a2Desc', 'a2Tools',
-      'a2Tags', 'a2L1', 'a2L2', 'a2L3', 'a2S1', 'a2S2', 'a2S3', 'a3Name',
-      'a3Desc', 'a3Tools', 'a3Tags', 'a3L1', 'a3L2', 'a3L3', 'a3S1', 'a3S2',
-      'a3S3', 'a4Name', 'a4Desc', 'a4Tools', 'a4Tags', 'a4L1', 'a4L2', 'a4L3',
-      'a4S1', 'a4S2', 'a4S3', 'a5Name', 'a5Desc', 'a5Tools', 'a5Tags', 'a5L1',
-      'a5L2', 'a5L3', 'a5S1', 'a5S2', 'a5S3', 'a6Name', 'a6Desc', 'a6Tools',
-      'a6Tags', 'a6C1', 'a6C2', 'a6C3', 'a6C4', 'a6C5', 'a7Name', 'a7Desc',
-      'a7Tools', 'a7Tags', 'a7R1', 'a7R1d', 'a7R2', 'a7R2d', 'a7R3', 'toolsLabel',
-      'skillsLabel', 'levelsLabel', 'challengesLabel', 'show', 'hide', 'colNo', 'colCoach', 'colRole',
+      'programsEyebrow', 'programsTitle', 'programsText',
+      'toolsLabel', 'skillsLabel', 'levelsLabel', 'challengesLabel', 'show', 'hide', 'colNo', 'colCoach', 'colRole',
       'roleElectronics', 'roleMechanics', 'roleAI', 'roleArduino', 'roleArduinoKids', 'roleLegoKids', 'progTitle', 'progText',
       'progLevel', 'toolsUse', 'levelsBadge', 'badgeNational', 'badgeInternational', 'badgeAdvanced', 'tabActivities', 'tabPaths',
       'tabCoaches', 'pathsColBuild', 'pathsColRequired', 'pathsColNext', 'pathsStart', 'pathsStartSub', 'trLego', 'trArduino',
@@ -79,7 +71,7 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
 export const LANDING_TEXT_KEYS: ReadonlySet<string> = new Set(LANDING_TEXT_GROUPS.flatMap((g) => g.keys));
 
 /** Shown as a multi-line field */
-export const LANDING_LONG_KEYS: ReadonlySet<string> = new Set(['heroIntro', 'howText', 'nextText', 'programsText', 'ctaText', 'stepBuildText', 'stepWireText', 'stepCodeText', 'stepCompeteText', 'coachesText', 'contactText', 'gameText', 'timelineText', 'timelineView3dHint', 'metaDescription', 'footerTagline', 'a1Desc', 'a1Tools', 'a1L1', 'a1L2', 'a1L3', 'a2Desc', 'a2Tools', 'a2L1', 'a2L2', 'a2L3', 'a3Desc', 'a3Tools', 'a3L1', 'a3L2', 'a3L3', 'a4Desc', 'a4Tools', 'a4L1', 'a4L2', 'a4L3', 'a5Desc', 'a5Tools', 'a5L1', 'a5L2', 'a5L3', 'a6Desc', 'a6Tools', 'a6C1', 'a6C2', 'a6C3', 'a6C4', 'a6C5', 'a7Desc', 'a7Tools', 'a1S1', 'a1S2', 'a1S3', 'a2S1', 'a2S2', 'a2S3', 'a3S1', 'a3S2', 'a3S3', 'a4S1', 'a4S2', 'a4S3', 'a5S1', 'a5S2', 'a5S3', 'a7R1d', 'a7R2d', 'progText', 'oIntlNote', 'pathsFollow']);
+export const LANDING_LONG_KEYS: ReadonlySet<string> = new Set(['heroIntro', 'howText', 'nextText', 'programsText', 'ctaText', 'stepBuildText', 'stepWireText', 'stepCodeText', 'stepCompeteText', 'coachesText', 'contactText', 'gameText', 'timelineText', 'timelineView3dHint', 'metaDescription', 'footerTagline', 'progText', 'oIntlNote', 'pathsFollow']);
 
 export const LANDING_STAT_KEYS = ['builders', 'workshops', 'robots', 'trophies'] as const;
 export type LandingStat = (typeof LANDING_STAT_KEYS)[number];

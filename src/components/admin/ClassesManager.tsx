@@ -26,6 +26,7 @@ import { parseTimeSlot, weekdayName } from '../../utils/schedule';
 import { resizePhoto } from '../../utils/image';
 import { useConfirm } from '../common/ConfirmProvider';
 import { ModalPortal } from '../common/ModalPortal';
+import { ClassSiteCard } from './ClassSiteCard';
 
 const VIEW_KEY = 'dcj-classes-view';
 const CLASS_COLORS = ['#c11e3d', '#191919', '#6a0d1f', '#c9a227', '#4f4f4f', '#0f766e'];
@@ -686,6 +687,12 @@ export const ClassesManager: React.FC = () => {
                 </div>
                 <p className="mt-1 text-[11px] font-semibold text-slate-400">{t('ageHint')}</p>
               </div>
+
+              <ClassSiteCard
+                value={draft}
+                inputCls={inputCls}
+                onChange={(patch) => setDraft((d) => (d ? { ...d, ...patch } : d))}
+              />
 
               <div>
                 <label className="block mb-1">{t('trainers')}</label>

@@ -53,7 +53,8 @@ import type {
   EventRegistration,
   EventRegistrationStatus
 } from '../src/types/index.js';
-import { WEEK_DAYS, GROUP_LEVELS, EVENT_REGISTRATION_STATUSES } from '../src/types/index.js';
+import type { ClassText, ClassStep } from '../src/types/index.js';
+import { WEEK_DAYS, GROUP_LEVELS, ACTIVITY_KINDS, EVENT_REGISTRATION_STATUSES } from '../src/types/index.js';
 import { UNAVAILABLE_STATES, unitBreakdown, unitsField } from '../src/utils/stock.js';
 import { canRequest, isActiveRegistration, registrationState } from '../src/utils/events.js';
 import {
@@ -1900,6 +1901,15 @@ async function enrolledCount(groupId: string): Promise<number> {
 const optionalNum = (value: unknown, field: string, range: { min: number; max: number }) =>
   value === undefined || value === null || value === '' ? undefined : num(value, field, range);
 
+/** A text in three languages from a form; empty in every language = missing */
+function classText(v: unknown, field: string, max: number): ClassText | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  const out = { en: '', fr: '', ar: '' };
+  for (const l of ['en', 'fr', 'ar'] as const) out[l] = str(o[l] ?? '', `${field} (${l})`, { max, optional: true }) || '';
+  return out.en || out.fr || out.ar ? out : undefined;
+}
+
 /** A class from the form (money in millimes). A new image (data URL) is saved in data/uploads. */
 async function parseGroup(b: Record<string, unknown>, id: string): Promise<Group> {
   const ageMin = optionalNum(b.ageMin, 'Minimum age', { min: 3, max: 22 });
@@ -1923,7 +1933,24 @@ async function parseGroup(b: Record<string, unknown>, id: string): Promise<Group
     imageUrl: await imageField(b.imageUrl, 'groups'),
     ageMin,
     ageMax,
-    level: b.level === undefined || b.level === null || b.level === '' ? undefined : oneOf(b.level, GROUP_LEVELS, 'Level')
+    level: b.level === undefined || b.level === null || b.level === '' ? undefined : oneOf(b.level, GROUP_LEVELS, 'Level'),
+    onSite: b.onSite === true ? true : undefined,
+    siteOrder: optionalNum(b.siteOrder, 'Order', { min: 0, max: 999 }),
+    siteKind: b.siteKind === undefined || b.siteKind === null || b.siteKind === '' ? undefined : oneOf(b.siteKind, ACTIVITY_KINDS, 'Card type'),
+    nameI18n: classText(b.nameI18n, 'Name', 120),
+    descriptionI18n: classText(b.descriptionI18n, 'Description', 1000),
+    tools: classText(b.tools, 'Tools', 500),
+    tags: classText(b.tags, 'Tags', 200),
+    steps: (() => {
+      if (b.steps === undefined || b.steps === null) return undefined;
+      if (!Array.isArray(b.steps) || b.steps.length > 12) throw new HttpError(400, 'A card lists at most 12 steps.');
+      const steps: ClassStep[] = [];
+      for (const x of b.steps as Record<string, unknown>[]) {
+        const title = classText(x?.title, 'Step', 200);
+        if (title) steps.push({ title, detail: classText(x?.detail, 'Step detail', 1000) });
+      }
+      return steps.length ? steps : undefined;
+    })()
   };
 }
 

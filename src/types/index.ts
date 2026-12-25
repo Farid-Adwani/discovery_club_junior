@@ -221,7 +221,25 @@ export interface Group {
   ageMin?: number; // ages the class is for, shown on the public site
   ageMax?: number;
   level?: GroupLevel;
+  // The card of this class in the public Activities section (Admin → Classes); every text in the three languages
+  onSite?: boolean; // shown on the public site
+  siteOrder?: number; // position among the cards (lowest first)
+  siteKind?: ActivityKind; // levels list, the wide advanced card, or a competition card
+  nameI18n?: ClassText;
+  descriptionI18n?: ClassText;
+  tools?: ClassText; // "Tools used"
+  tags?: ClassText; // short words separated by commas
+  steps?: ClassStep[]; // the levels (or events / steps) listed on the card
 }
+
+/** A text in the three languages; an empty language falls back to another one */
+export type ClassText = { en: string; fr: string; ar: string };
+export interface ClassStep {
+  title: ClassText;
+  detail?: ClassText; // shown when the visitor opens the step
+}
+export const ACTIVITY_KINDS = ['levels', 'advanced', 'national', 'international'] as const;
+export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
 export const GROUP_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export type GroupLevel = (typeof GROUP_LEVELS)[number];
