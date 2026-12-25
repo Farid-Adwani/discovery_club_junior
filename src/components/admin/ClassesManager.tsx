@@ -316,7 +316,7 @@ export const ClassesManager: React.FC = () => {
             const cap = capacityInfo(g);
             const members = membersOf(g.id);
             return (
-              <article key={g.id} className="duo-card bg-white overflow-hidden flex flex-col">
+              <article key={g.id} className="duo-card hover:transform-none! hover:shadow-none! hover:border-slate-200! bg-white overflow-hidden flex flex-col">
                 <div className="relative p-4 pt-20 text-white bg-slate-900 overflow-hidden">
                   <img src={g.imageUrl || CLASS_DEFAULT_IMAGE} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
                   {/* Keeps the text readable on any picture, tinted with the class colour */}
