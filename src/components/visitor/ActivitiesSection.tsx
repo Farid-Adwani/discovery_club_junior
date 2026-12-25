@@ -24,7 +24,7 @@ export const ActivitiesSection: React.FC = () => {
   const t = useOverridableT(activitiesMessages);
   const { lang } = useLanguage();
   const [open, setOpen] = useState<string | null>(null);
-  const { groups } = useApp();
+  const { groups, trainers } = useApp();
   // Every card is a class of Admin → Classes marked "show on the public site": all its content comes from the database
   const cards = groups.filter((g) => g.onSite).sort((a, b) => (a.siteOrder ?? 99) - (b.siteOrder ?? 99));
   const loc = (x: ClassText | undefined, fallback = '') => (x && (x[lang] || x.en || x.fr || x.ar)) || fallback;
@@ -38,6 +38,8 @@ export const ActivitiesSection: React.FC = () => {
     const tags = loc(g.tags).split(',').map((x) => x.trim()).filter(Boolean);
     const tools = loc(g.tools);
     const picture = g.imageUrl || CLASS_DEFAULT_IMAGE;
+    // The coaches assigned to the class in Admin → Classes
+    const coaches = g.trainerIds.map((id) => trainers.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
 
     const list = (
       <ul className="divide-y divide-line border-t border-line">
@@ -69,6 +71,20 @@ export const ActivitiesSection: React.FC = () => {
       <>
         <h3 className="font-display text-2xl font-semibold text-heading leading-snug">{loc(g.nameI18n, g.name)}</h3>
         <p className="text-sm text-muted leading-relaxed">{loc(g.descriptionI18n, g.description)}</p>
+        {coaches.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label={t('tabCoaches')}>
+            {coaches.map((c) => (
+              <li key={c.id} className="inline-flex items-center gap-2 rounded-full bg-paper ps-1 pe-3 py-1 text-xs font-semibold text-heading">
+                {c.avatar ? (
+                  <img src={c.avatar} alt="" loading="lazy" className="w-6 h-6 rounded-full object-cover" />
+                ) : (
+                  <span className="grid place-items-center w-6 h-6 rounded-full bg-brand/10 text-[10px] font-bold text-brand">{c.name.trim().charAt(0)}</span>
+                )}
+                {c.name}
+              </li>
+            ))}
+          </ul>
+        )}
         {tools && (
           <div className="rounded-2xl bg-paper px-4 py-3">
             <p className="text-xs font-bold text-brand">{t('toolsUse')}</p>

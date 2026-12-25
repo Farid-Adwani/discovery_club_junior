@@ -317,31 +317,29 @@ export const ClassesManager: React.FC = () => {
             const members = membersOf(g.id);
             return (
               <article key={g.id} className="duo-card bg-white overflow-hidden flex flex-col">
-                <div className="relative p-4 pt-20 text-white bg-slate-900 overflow-hidden">
+                {/* The picture, untouched; the class details are below it */}
+                <div className="relative aspect-[300/130] bg-slate-100 overflow-hidden">
                   <img src={g.imageUrl || CLASS_DEFAULT_IMAGE} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-                  {/* Keeps the text readable on any picture, tinted with the class colour */}
-                  <div
-                    className="absolute inset-0"
-                    style={{ background: `linear-gradient(to top, ${classColor(g.id)} 0%, ${classColor(g.id)}cc 38%, transparent 100%)` }}
-                  />
-                  <div className="relative flex items-start justify-between gap-2">
+                </div>
+                <div className="p-4 pb-0 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-black uppercase tracking-wider text-white/70 font-mono">{t('pricePerMonthValue', { price: g.pricePerMonth })}</div>
-                      <h4 className="text-base font-black leading-snug">{g.name}</h4>
+                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 font-mono">{t('pricePerMonthValue', { price: g.pricePerMonth })}</div>
+                      <h4 className="text-base font-black leading-snug text-slate-900">{g.name}</h4>
                     </div>
                     <ConflictBadge g={g} />
                   </div>
-                  <div className="relative mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15">
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-600">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100">
                       <CalendarDays className="w-3 h-3" />
                       {weekdayName(g.dayOfWeek, locale)}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15" dir="ltr">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100" dir="ltr">
                       <Clock className="w-3 h-3" />
                       {g.timeSlot}
                     </span>
                     {g.room && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100">
                         <MapPin className="w-3 h-3" />
                         {g.room}
                       </span>
