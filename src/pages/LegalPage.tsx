@@ -46,7 +46,8 @@ export const LegalPage: React.FC<{ kind: 'privacy' | 'terms' }> = ({ kind }) => 
 
   // Splits "{name}" placeholders; a missing value is shown as a highlighted "to be completed"
   const fill = (text: string) =>
-    text.split(/(\{\w+\})/g).map((part, i) => {
+    // no registration number on file: drop its parenthesis instead of showing a blank
+    (values.registration ? text : text.replace(/\s*\(\{registration\}\)|[,،]\s*\{registration\}/g, '')).split(/(\{\w+\})/g).map((part, i) => {
       const m = part.match(/^\{(\w+)\}$/);
       if (!m) return part;
       const v = values[m[1]];

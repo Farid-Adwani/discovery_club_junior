@@ -49,12 +49,9 @@ const TimelineSection = lazy(() => import('./TimelineSection').then((m) => ({ de
  */
 export type VisitorFocus = 'courses' | 'contact';
 const FOCUS: Record<VisitorFocus, { main: LandingSection; also: LandingSection[] }> = {
-  courses: { main: 'programs', also: ['how', 'cta'] },
+  courses: { main: 'programs', also: ['how', 'coaches', 'cta'] },
   contact: { main: 'contact', also: ['faq'] }
 };
-
-// "Free trial" on the Courses page opens the Contact page with that class already chosen
-let pendingTrialClass = '';
 
 export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => {
   // The hero waits for the start-up intro (if it is playing) and animates in as soon as it opens or is skipped
@@ -71,11 +68,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
   const site = useSite();
   const { locale, lang } = useLanguage();
 
-  const [trial, setTrial] = useState(() => {
-    const cls = pendingTrialClass;
-    pendingTrialClass = '';
-    return { parent: '', child: '', age: '', cls, phone: '' };
-  });
   const tp = useT(pagesMessages);
 
   // Countdown to the next challenge (date set in Admin → Landing page, 9:00 that day)
@@ -102,9 +94,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
     minutes: Math.floor(secondsLeft / 60) % 60,
     seconds: secondsLeft % 60
   };
-
-  // Classes for the trial form's class list, sorted by day of the week then start time
-  const shownClassesAll = [...groups].sort((a, b) => WEEK_DAYS.indexOf(a.dayOfWeek) - WEEK_DAYS.indexOf(b.dayOfWeek) || a.timeSlot.localeCompare(b.timeSlot));
 
   const goRegister = () => navigateTo('register-parent');
   const goMuseum = () => navigateTo('museum');
@@ -157,39 +146,7 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
   const testimonials = site.testimonials;
   // Same rules as the header's section links (sections.ts)
   const waHref = whatsappLink(site, t('whatsappHello'));
-  const canBookTrial = !!(contact.whatsapp || contact.email);
   const hasContact = hasContactInfo(site);
-  // The trial form: further down this page, or on the Contact page
-  const trialHere = show('contact') && hasContact;
-  const trialReachable = trialHere || (focus === 'courses' && !landing.hidden?.includes('contact') && hasContact);
-  const goTrial = (cls = '') => {
-    if (trialHere) {
-      if (cls) setTrial((f) => ({ ...f, cls }));
-      scrollToSection('contact');
-    } else {
-      pendingTrialClass = cls;
-      navigateTo('contact');
-    }
-  };
-
-  // The trial request goes out as a prefilled WhatsApp message (or an email): nothing is stored on the site
-  const sendTrial = (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = t('trialMessage', {
-      parent: trial.parent.trim(),
-      child: trial.child.trim(),
-      age: trial.age,
-      cls: trial.cls || t('trialAnyClass'),
-      phone: trial.phone.trim()
-    });
-    const href = contact.whatsapp
-      ? whatsappLink(site, text)
-      : `mailto:${contact.email}?subject=${encodeURIComponent(t('trialSubject'))}&body=${encodeURIComponent(text)}`;
-    window.open(href, '_blank', 'noopener');
-  };
-  const inputClass =
-    'w-full px-4 py-3 bg-paper border border-line rounded-2xl text-sm font-semibold text-heading placeholder-muted focus:outline-none focus:border-brand focus:bg-white';
-
   // The four steps, each on its own pastel card with an icon badge sitting on the top edge
   const steps = [
     { n: '01', icon: Wrench, art: <MechanicsArt />, title: t('stepBuildTitle'), text: t('stepBuildText'), bg: 'bg-pastel-rose' },
@@ -294,12 +251,6 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
                   {t('registerChild')}
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
-                {canBookTrial && trialHere && (
-                  <button onClick={() => goTrial()} className="pill-outline px-6 py-3.5 text-sm">
-                    <Send className="w-4 h-4 rtl:-scale-x-100" />
-                    {t('tryFree')}
-                  </button>
-                )}
                 <button onClick={() => scrollToSection('programs')} className="pill-outline px-6 py-3.5 text-sm">
                   <GearDoodle className="w-4 h-4" />
                   {t('explorePrograms')}
@@ -507,61 +458,18 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
         </section>
       )}
 
-      {/* 10. CONTACT: free trial request, WhatsApp / phone / email, map */}
+      {/* 10. CONTACT: WhatsApp / phone / email, map */}
       {show('contact') && hasContact && (
         <section id="contact" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {canBookTrial ? (
-              <Reveal>
-                <form onSubmit={sendTrial} className={`${cardSoft} p-6 sm:p-8 space-y-5 h-full`}>
+            <Reveal className="lg:col-span-2">
+              <div className={`${cardSoft} overflow-hidden h-full flex flex-col`}>
+                <div className="p-6 sm:p-8 space-y-4">
                   <div className="space-y-2">
                     <p className="font-hand text-2xl text-brand leading-none">{t('contactEyebrow')}</p>
                     <h2 className="font-display text-3xl font-semibold text-heading tracking-tight">{t('contactTitle')}</h2>
                     <p className="text-sm text-muted">{t('contactText')}</p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="block text-xs font-bold text-heading/80 space-y-1">
-                      <span>{t('trialParent')}</span>
-                      <input required autoComplete="name" value={trial.parent} onChange={(e) => setTrial({ ...trial, parent: e.target.value })} className={inputClass} />
-                    </label>
-                    <label className="block text-xs font-bold text-heading/80 space-y-1">
-                      <span>{t('trialPhone')}</span>
-                      <input required type="tel" dir="ltr" autoComplete="tel" value={trial.phone} onChange={(e) => setTrial({ ...trial, phone: e.target.value })} className={inputClass} />
-                    </label>
-                    <label className="block text-xs font-bold text-heading/80 space-y-1">
-                      <span>{t('trialChild')}</span>
-                      <input required value={trial.child} onChange={(e) => setTrial({ ...trial, child: e.target.value })} className={inputClass} />
-                    </label>
-                    <label className="block text-xs font-bold text-heading/80 space-y-1">
-                      <span>{t('trialAge')}</span>
-                      <input required type="number" min={3} max={22} inputMode="numeric" value={trial.age} onChange={(e) => setTrial({ ...trial, age: e.target.value })} className={inputClass} />
-                    </label>
-                  </div>
-                  {groups.length > 0 && (
-                    <label className="block text-xs font-bold text-heading/80 space-y-1">
-                      <span>{t('trialClass')}</span>
-                      <select value={trial.cls} onChange={(e) => setTrial({ ...trial, cls: e.target.value })} className={inputClass}>
-                        <option value="">{t('trialAnyClass')}</option>
-                        {shownClassesAll.map((g) => (
-                          <option key={g.id} value={g.name}>
-                            {g.name} · {weekdayName(g.dayOfWeek, locale)} {g.timeSlot}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <button type="submit" className="pill-primary w-full justify-center py-3.5 text-sm">
-                    {contact.whatsapp ? <WhatsAppIcon className="w-5 h-5" /> : <Mail className="w-4 h-4" />}
-                    {contact.whatsapp ? t('trialSend') : t('trialSendEmail')}
-                  </button>
-                </form>
-              </Reveal>
-            ) : null}
-
-            <Reveal className={canBookTrial ? '' : 'lg:col-span-2'}>
-              <div className={`${cardSoft} overflow-hidden h-full flex flex-col`}>
-                <div className="p-6 sm:p-8 space-y-4">
-                  {!canBookTrial && <h2 className="font-display text-3xl font-semibold text-heading tracking-tight">{t('contactEyebrow')}</h2>}
                   <div className="flex flex-wrap gap-2">
                     {waHref && (
                       <a href={waHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#25d366] text-white text-sm font-bold hover:brightness-95">

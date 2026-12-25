@@ -95,9 +95,9 @@ export const visitorMessages = defineMessages({
 
 
     // programs
-    programsEyebrow: 'Seven activities',
+    programsEyebrow: 'Discovery Club Junior',
     programsTitle: 'What your child will experience',
-    programsText: 'From a first LEGO rover to international competitions: seven activities that children can follow one after the other or combine.',
+    programsText: 'Your child can explore LEGO, Arduino, electronics or 3D design. Our team chooses the starting level that best fits your child.',
     perMonth: 'DT/mo',
     allDays: 'All days',
     noClasses: 'Classes will be announced soon.',
@@ -126,7 +126,6 @@ export const visitorMessages = defineMessages({
     levelBeginner: 'Beginner',
     levelIntermediate: 'Intermediate',
     levelAdvanced: 'Advanced',
-    tryFree: 'Book a free trial',
 
     // coaches
     coachesEyebrow: 'The team',
@@ -141,20 +140,10 @@ export const visitorMessages = defineMessages({
     faqEyebrow: 'Questions',
     faqTitle: 'Frequently asked questions',
 
-    // contact & trial
-    contactEyebrow: 'Come and try',
-    contactTitle: 'Book a free trial class',
-    contactText: 'Tell us about your child and we’ll reply on WhatsApp with the next free slot. No account needed.',
-    trialParent: 'Your name',
-    trialChild: 'Child’s first name',
-    trialAge: 'Age',
-    trialClass: 'Class you’re interested in',
-    trialAnyClass: 'Not sure yet, advise me',
-    trialPhone: 'Your phone',
-    trialSend: 'Send on WhatsApp',
-    trialSendEmail: 'Send by email',
-    trialMessage: 'Hello Discovery Club Junior! I would like to book a free trial class.\nParent: {parent}\nChild: {child} ({age} years old)\nClass: {cls}\nPhone: {phone}',
-    trialSubject: 'Free trial class request',
+    // contact
+    contactEyebrow: 'Say hello',
+    contactTitle: 'Get in touch',
+    contactText: 'A question about our classes? Write to us on WhatsApp, call us or come and see us.',
     whatsappUs: 'Chat on WhatsApp',
     callUs: 'Call us',
     emailUs: 'Email us',
@@ -165,7 +154,7 @@ export const visitorMessages = defineMessages({
 
     // page metadata
     metaTitle: 'Discovery Club Junior | Robotics & coding classes for kids in Manouba',
-    metaDescription: 'Weekly robotics, electronics and coding classes for kids and teens in Manouba, Tunisia. Real hardware, small groups, international competitions. Book a free trial class.',
+    metaDescription: 'Weekly robotics, electronics and coding classes for kids and teens in Manouba, Tunisia. Real hardware, small groups, international competitions.',
     logoAlt: 'Discovery Club Junior logo'
   },
   fr: {
@@ -252,9 +241,9 @@ export const visitorMessages = defineMessages({
     timelineView3d: 'Musée 3D',
     timelineView3dHint: 'Parcourez les mêmes albums dans une galerie en 3D',
 
-    programsEyebrow: 'Sept activités',
+    programsEyebrow: 'Discovery Club Junior',
     programsTitle: 'Ce que votre enfant va vivre',
-    programsText: 'Du premier rover LEGO aux compétitions internationales : sept activités que les enfants suivent les unes après les autres ou combinent.',
+    programsText: 'Votre enfant peut explorer LEGO, Arduino, l’électronique ou la conception 3D. Notre équipe choisit le niveau de départ qui lui convient le mieux.',
     perMonth: 'DT/mois',
     allDays: 'Tous les jours',
     noClasses: 'Les classes seront annoncées bientôt.',
@@ -277,7 +266,6 @@ export const visitorMessages = defineMessages({
     levelBeginner: 'Débutant',
     levelIntermediate: 'Intermédiaire',
     levelAdvanced: 'Avancé',
-    tryFree: 'Réserver un essai gratuit',
 
     // coaches
     coachesEyebrow: 'L’équipe',
@@ -292,20 +280,10 @@ export const visitorMessages = defineMessages({
     faqEyebrow: 'Questions',
     faqTitle: 'Questions fréquentes',
 
-    // contact & trial
-    contactEyebrow: 'Venez essayer',
-    contactTitle: 'Réservez une séance d’essai gratuite',
-    contactText: 'Parlez-nous de votre enfant, nous vous répondons sur WhatsApp avec le prochain créneau libre. Aucun compte nécessaire.',
-    trialParent: 'Votre nom',
-    trialChild: 'Prénom de l’enfant',
-    trialAge: 'Âge',
-    trialClass: 'Cours qui vous intéresse',
-    trialAnyClass: 'Je ne sais pas encore, conseillez-moi',
-    trialPhone: 'Votre téléphone',
-    trialSend: 'Envoyer sur WhatsApp',
-    trialSendEmail: 'Envoyer par e-mail',
-    trialMessage: 'Bonjour Discovery Club Junior ! Je souhaite réserver une séance d’essai gratuite.\nParent : {parent}\nEnfant : {child} ({age} ans)\nCours : {cls}\nTéléphone : {phone}',
-    trialSubject: 'Demande de séance d’essai gratuite',
+    // contact
+    contactEyebrow: 'Dites bonjour',
+    contactTitle: 'Contactez-nous',
+    contactText: 'Une question sur nos cours ? Écrivez-nous sur WhatsApp, appelez-nous ou passez nous voir.',
     whatsappUs: 'Écrire sur WhatsApp',
     callUs: 'Appelez-nous',
     emailUs: 'Écrivez-nous',
@@ -316,7 +294,7 @@ export const visitorMessages = defineMessages({
 
     // page metadata
     metaTitle: 'Discovery Club Junior | Cours de robotique et de code pour enfants à Manouba',
-    metaDescription: 'Cours hebdomadaires de robotique, d’électronique et de programmation pour enfants et ados à Manouba, Tunisie. Vrai matériel, petits groupes, compétitions internationales. Réservez une séance d’essai gratuite.',
+    metaDescription: 'Cours hebdomadaires de robotique, d’électronique et de programmation pour enfants et ados à Manouba, Tunisie. Vrai matériel, petits groupes, compétitions internationales.',
     logoAlt: 'Logo de Discovery Club Junior'
   },
   ar: {
@@ -403,9 +381,9 @@ export const visitorMessages = defineMessages({
     timelineView3d: 'المتحف ثلاثي الأبعاد',
     timelineView3dHint: 'تجوّل بين الألبومات نفسها في معرض ثلاثي الأبعاد',
 
-    programsEyebrow: 'سبعة أنشطة',
+    programsEyebrow: 'Discovery Club Junior',
     programsTitle: 'ما سيعيشه طفلك',
-    programsText: 'من أول مركبة ليغو إلى المسابقات الدولية: سبعة أنشطة يتابعها الأطفال تباعًا أو يجمعون بينها.',
+    programsText: 'يمكن لطفلك أن يكتشف الليغو أو أردوينو أو الإلكترونيك أو التصميم ثلاثي الأبعاد. ويختار فريقنا مستوى البداية الأنسب لطفلك.',
     perMonth: 'د.ت/شهر',
     allDays: 'كل الأيام',
     noClasses: 'سيتم الإعلان عن الأقسام قريبًا.',
@@ -428,7 +406,6 @@ export const visitorMessages = defineMessages({
     levelBeginner: 'مبتدئ',
     levelIntermediate: 'متوسط',
     levelAdvanced: 'متقدم',
-    tryFree: 'احجز حصة تجريبية مجانية',
 
     // coaches
     coachesEyebrow: 'الفريق',
@@ -443,20 +420,10 @@ export const visitorMessages = defineMessages({
     faqEyebrow: 'أسئلة',
     faqTitle: 'الأسئلة الشائعة',
 
-    // contact & trial
-    contactEyebrow: 'تعال وجرّب',
-    contactTitle: 'احجز حصة تجريبية مجانية',
-    contactText: 'حدّثنا عن طفلك وسنردّ عليك عبر واتساب بأقرب موعد متاح. لا حاجة لإنشاء حساب.',
-    trialParent: 'اسمك',
-    trialChild: 'اسم الطفل',
-    trialAge: 'العمر',
-    trialClass: 'الحصة التي تهمّك',
-    trialAnyClass: 'لست متأكدًا بعد، انصحوني',
-    trialPhone: 'رقم هاتفك',
-    trialSend: 'إرسال عبر واتساب',
-    trialSendEmail: 'إرسال بالبريد الإلكتروني',
-    trialMessage: 'مرحبًا Discovery Club Junior! أرغب في حجز حصة تجريبية مجانية.\nالولي: {parent}\nالطفل: {child} ({age} سنة)\nالحصة: {cls}\nالهاتف: {phone}',
-    trialSubject: 'طلب حصة تجريبية مجانية',
+    // contact
+    contactEyebrow: 'قل مرحبًا',
+    contactTitle: 'تواصل معنا',
+    contactText: 'هل لديك سؤال عن حصصنا؟ راسلنا على واتساب أو اتصل بنا أو زرنا.',
     whatsappUs: 'راسلنا على واتساب',
     callUs: 'اتصل بنا',
     emailUs: 'راسلنا بالبريد',
@@ -467,7 +434,7 @@ export const visitorMessages = defineMessages({
 
     // page metadata
     metaTitle: 'Discovery Club Junior | حصص روبوتيك وبرمجة للأطفال في منوبة',
-    metaDescription: 'حصص أسبوعية في الروبوتيك والإلكترونيك والبرمجة للأطفال والمراهقين في منوبة، تونس. معدات حقيقية، مجموعات صغيرة ومسابقات دولية. احجز حصة تجريبية مجانية.',
+    metaDescription: 'حصص أسبوعية في الروبوتيك والإلكترونيك والبرمجة للأطفال والمراهقين في منوبة، تونس. معدات حقيقية، مجموعات صغيرة ومسابقات دولية.',
     logoAlt: 'شعار Discovery Club Junior'
   }
 });

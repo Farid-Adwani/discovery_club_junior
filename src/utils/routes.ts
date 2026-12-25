@@ -81,16 +81,16 @@ export const PAGE_META: Record<Exclude<PublicPage, 'home'>, PageMeta> = {
   },
   contact: {
     fr: {
-      title: 'Contact et séance d’essai gratuite | Discovery Club Junior',
-      description: 'Contactez le Discovery Club Junior à Manouba et demandez une séance d’essai gratuite pour votre enfant. Horaires, adresse et questions fréquentes.'
+      title: 'Contact | Discovery Club Junior',
+      description: 'Contactez le Discovery Club Junior à Manouba et renseignez-vous sur nos cours. Horaires, adresse et questions fréquentes.'
     },
     en: {
-      title: 'Contact us and book a free trial class | Discovery Club Junior',
-      description: 'Get in touch with Discovery Club Junior in Manouba and book a free trial class for your child. Opening hours, address and frequently asked questions.'
+      title: 'Contact us | Discovery Club Junior',
+      description: 'Get in touch with Discovery Club Junior in Manouba and ask about our classes. Opening hours, address and frequently asked questions.'
     },
     ar: {
-      title: 'اتصل بنا واحجز حصة تجريبية مجانية | Discovery Club Junior',
-      description: 'تواصل مع نادي ديسكفري جونيور في منوبة واطلب حصة تجريبية مجانية لطفلك. التوقيت والعنوان والأسئلة الشائعة.'
+      title: 'اتصل بنا | Discovery Club Junior',
+      description: 'تواصل مع نادي ديسكفري جونيور في منوبة واستفسر عن حصصنا. التوقيت والعنوان والأسئلة الشائعة.'
     }
   },
   login: {

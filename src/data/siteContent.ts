@@ -155,7 +155,7 @@ export const SITE_CONTENT = {
     /** Date of the last change to the policies, YYYY-MM-DD */
     lastUpdated: '2026-11-02',
     /** Person or body responsible for the data (association, company…) */
-    controller: '', // TODO: e.g. 'Association Discovery Club Junior, represented by …'
+    controller: 'Amal Ferchichi',
     /** Registration number (RNE / association register), if any */
     registration: '', // TODO
     /** Email for privacy requests. Falls back to contact.email. */
@@ -178,7 +178,8 @@ export function resolveSite(over?: SiteInfo) {
     openingHours: over?.openingHours ?? d.openingHours,
     faq: (over?.faq ?? d.faq) as { q: Localized; a: Localized; draft?: boolean }[],
     testimonials: over?.testimonials ?? d.testimonials,
-    legal: over?.legal ? { ...d.legal, ...over.legal } : d.legal
+    // an empty field in the admin falls back to the default, so the legal pages are never left blank
+    legal: over?.legal ? { ...d.legal, ...Object.fromEntries(Object.entries(over.legal).filter(([, v]) => v !== '')) } : d.legal
   };
 }
 export type Site = ReturnType<typeof resolveSite>;

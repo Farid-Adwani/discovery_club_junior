@@ -47,8 +47,8 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
   {
     id: 'contact',
     keys: [
-      'contactEyebrow', 'contactTitle', 'contactText', 'trialParent', 'trialPhone', 'trialChild', 'trialAge', 'trialClass', 'trialAnyClass',
-      'trialSend', 'trialSendEmail', 'trialMessage', 'trialSubject', 'whatsappUs', 'callUs', 'emailUs', 'openInMaps', 'mapTitle', 'whatsappHello', 'whatsappFloat'
+      'contactEyebrow', 'contactTitle', 'contactText', 
+      'whatsappUs', 'callUs', 'emailUs', 'openInMaps', 'mapTitle', 'whatsappHello', 'whatsappFloat'
     ]
   },
   { id: 'cta', keys: ['ctaTitle', 'ctaText'] },
@@ -60,7 +60,7 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
 export const LANDING_TEXT_KEYS: ReadonlySet<string> = new Set(LANDING_TEXT_GROUPS.flatMap((g) => g.keys));
 
 /** Shown as a multi-line field */
-export const LANDING_LONG_KEYS: ReadonlySet<string> = new Set(['heroIntro', 'howText', 'nextText', 'programsText', 'ctaText', 'stepBuildText', 'stepWireText', 'stepCodeText', 'stepCompeteText', 'coachesText', 'contactText', 'gameText', 'timelineText', 'timelineView3dHint', 'trialMessage', 'metaDescription']);
+export const LANDING_LONG_KEYS: ReadonlySet<string> = new Set(['heroIntro', 'howText', 'nextText', 'programsText', 'ctaText', 'stepBuildText', 'stepWireText', 'stepCodeText', 'stepCompeteText', 'coachesText', 'contactText', 'gameText', 'timelineText', 'timelineView3dHint', 'metaDescription']);
 
 export const LANDING_STAT_KEYS = ['builders', 'workshops', 'robots', 'trophies'] as const;
 export type LandingStat = (typeof LANDING_STAT_KEYS)[number];
