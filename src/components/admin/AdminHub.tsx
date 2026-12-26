@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import {
   ArrowRight,
   Boxes,
-  Cake,
+  UsersRound,
   CalendarDays,
   Camera,
   ClipboardList,
@@ -145,7 +145,7 @@ export const AdminHub: React.FC<{ onOpen: (section: AdminSection) => void }> = (
       alert: eventRequests > 0
     },
     { id: 'inventory', icon: <Package className="w-6 h-6" />, tone: TONES.wine, stat: toPrepare ? t('s_orders', { count: toPrepare }) : t('s_noOrders'), alert: toPrepare > 0 },
-    { id: 'team', icon: <Cake className="w-6 h-6" />, tone: TONES.pink, stat: t('s_team', { count: trainers.length + staffMembers.length + adminProfiles.length }) },
+    { id: 'team', icon: <UsersRound className="w-6 h-6" />, tone: TONES.pink, stat: t('s_team', { count: trainers.length + staffMembers.length + adminProfiles.length }) },
     { id: 'cash', icon: <Landmark className="w-6 h-6" />, tone: TONES.teal, stat: t('s_open') },
     { id: 'site', icon: <Globe className="w-6 h-6" />, tone: TONES.violet, stat: t('s_site') },
     { id: 'stock', icon: <Boxes className="w-6 h-6" />, tone: TONES.ink, stat: openRequests ? t('s_requests', { count: openRequests }) : t('s_open'), alert: openRequests > 0 }

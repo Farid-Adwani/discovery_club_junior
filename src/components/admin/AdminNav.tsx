@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Boxes,
-  Cake,
+  UsersRound,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -34,7 +34,7 @@ const TABS: { id: Tab; icon: React.ElementType }[] = [
   { id: 'cash', icon: Landmark },
   { id: 'stock', icon: Boxes },
   { id: 'inventory', icon: Package },
-  { id: 'team', icon: Cake },
+  { id: 'team', icon: UsersRound },
   { id: 'site', icon: Globe }
 ];
 
