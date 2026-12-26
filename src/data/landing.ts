@@ -31,7 +31,7 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
     keys: [
       'programsEyebrow', 'programsTitle', 'programsText',
       'toolsLabel', 'skillsLabel', 'levelsLabel', 'challengesLabel', 'show', 'hide', 'colNo', 'colCoach', 'colRole',
-      'roleElectronics', 'roleMechanics', 'roleAI', 'roleArduino', 'roleArduinoKids', 'roleLegoKids', 'progTitle', 'progText',
+      'progTitle', 'progText',
       'progLevel', 'toolsUse', 'levelsBadge', 'badgeNational', 'badgeInternational', 'badgeAdvanced', 'tabActivities', 'tabPaths',
       'tabCoaches', 'pathsColBuild', 'pathsColRequired', 'pathsColNext', 'pathsStart', 'pathsStartSub', 'trLego', 'trArduino',
       'trElectronics', 'trMechanics', 'pathsBoth', 'pathsLevelOf', 'oNational', 'oNationalLego', 'oAI', 'oAISub',

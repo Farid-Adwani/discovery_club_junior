@@ -269,6 +269,8 @@ interface AppContextType {
   // Trainer management
   addTrainer: (trainer: Trainer) => Promise<void>;
   updateTrainer: (trainer: Trainer) => Promise<void>;
+  /** Admin: keep a coach off the public website, or put them back */
+  setTrainerHidden: (trainerId: string, hidden: boolean) => Promise<boolean>;
 
   // Club events
   /** Admin: every event (deleted ones have deletedAt). Parent: visible events and the ones a child is registered for. */
@@ -905,6 +907,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setTrainerBirthDate = async (trainerId: string, birthDate: string | null) =>
     mutate(() => api(`/admin/trainers/${trainerId}/birth-date`, { method: 'PATCH', body: { birthDate } }), tt('birthDateSaved'));
 
+  const setTrainerHidden = async (trainerId: string, hidden: boolean) =>
+    mutate(() => api(`/admin/trainers/${trainerId}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'coachHidden' : 'coachShown'));
+
   // ---------- weekly schedule ----------
 
   const addScheduleItem = async (item: Omit<ScheduleItem, 'id' | 'createdAt'>) =>
@@ -1129,6 +1134,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateOrderStatus,
         addTrainer,
         updateTrainer,
+        setTrainerHidden,
         events,
         eventRegistrations,
         saveEvent,

@@ -568,7 +568,10 @@ router.get(
       // Phone numbers only for the admin, birth dates only for the team
       trainers: admin
         ? trainers
-        : trainers.map(({ birthDate: _b, ...t }) => ({
+        : trainers
+            // Visitors don't receive the coaches hidden from the website at all
+            .filter((t) => user || !t.hideOnSite)
+            .map(({ birthDate: _b, ...t }) => ({
             ...t,
             phone: '',
             email: isTeam || parentCoachIds.has(t.id) ? t.email : '',
@@ -2011,6 +2014,17 @@ adminRouter.patch(
   })
 );
 
+/** Shows or hides a coach on the public website. */
+adminRouter.patch(
+  '/trainers/:id/site-visibility',
+  ah(async (req, res) => {
+    const ref = col('trainers').doc(req.params.id);
+    if (!isLive(await ref.get())) throw new HttpError(404, 'Trainer not found.');
+    await ref.update({ hideOnSite: req.body?.hidden === true ? true : FieldValue.delete() });
+    res.json({ ok: true });
+  })
+);
+
 function parseStaff(b: Record<string, unknown>, id: string, createdAt: string): StaffMember {
   return {
     id,
@@ -2081,6 +2095,7 @@ adminRouter.put(
     }
     const dob = b.birthDate ? dateOfBirth(b.birthDate, 16, 100) : previous?.birthDate;
     if (dob) trainer.birthDate = dob;
+    if (previous?.hideOnSite) trainer.hideOnSite = true;
     // The coach's sign-in account follows the new email (same password), so they keep their access
     if (previous?.email && trainer.email !== previous.email) {
       const old = await findAccountByEmail(previous.email);

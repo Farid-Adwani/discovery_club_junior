@@ -84,6 +84,8 @@ export interface Trainer {
   avatar: string;
   bio: string;
   birthDate?: string; // YYYY-MM-DD (only sent to admins and trainers)
+  /** Kept off the public website (coaches section and class cards); everything else works as usual */
+  hideOnSite?: boolean;
 }
 
 export type CashType = 'income' | 'expense';

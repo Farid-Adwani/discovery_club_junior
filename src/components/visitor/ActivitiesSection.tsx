@@ -39,7 +39,7 @@ export const ActivitiesSection: React.FC = () => {
     const tools = loc(g.tools);
     const picture = g.imageUrl || CLASS_DEFAULT_IMAGE;
     // The coaches assigned to the class in Admin → Classes
-    const coaches = g.trainerIds.map((id) => trainers.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x);
+    const coaches = g.trainerIds.map((id) => trainers.find((x) => x.id === id && !x.hideOnSite)).filter((x): x is NonNullable<typeof x> => !!x);
 
     const list = (
       <ul className="divide-y divide-line border-t border-line">

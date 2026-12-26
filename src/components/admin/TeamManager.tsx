@@ -124,7 +124,7 @@ const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
 
 /** Admin "Team" tab: the club team, and every sign-in account (create admins, coaches and parents). */
 export const TeamManager: React.FC = () => {
-  const { updateTrainer, trainers, staffMembers, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
+  const { updateTrainer, setTrainerHidden, trainers, staffMembers, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
   const t = useT(teamMessages);
   const { locale } = useLanguage();
   const confirm = useConfirm();
@@ -413,6 +413,17 @@ export const TeamManager: React.FC = () => {
                         </div>
                         <BirthDateField trainer={tr} />
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setTrainerHidden(tr.id, !tr.hideOnSite)}
+                        aria-pressed={!!tr.hideOnSite}
+                        className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[11px] font-black cursor-pointer ${
+                          tr.hideOnSite ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-500 hover:border-[#c11e3d]'
+                        }`}
+                      >
+                        {tr.hideOnSite ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        {t(tr.hideOnSite ? 'hiddenOnSite' : 'shownOnSite')}
+                      </button>
                     </article>
                   );
                 })}

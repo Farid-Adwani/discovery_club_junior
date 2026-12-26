@@ -8,7 +8,9 @@ import type { PublicPage } from '../../utils/routes';
 
 /** Coaches on the home page: always the club's trainers of Admin → Team (never the built-in demo ones) */
 export const landingCoaches = (trainers: Trainer[]) =>
-  (trainers === INITIAL_TRAINERS ? [] : trainers).map((tr) => ({ name: tr.name, role: tr.specialty || tr.specialization, photo: tr.avatar }));
+  (trainers === INITIAL_TRAINERS ? [] : trainers)
+    .filter((tr) => !tr.hideOnSite)
+    .map((tr) => ({ id: tr.id, name: tr.name, role: tr.specialty || tr.specialization, photo: tr.avatar }));
 
 /** The contact section needs at least one way to reach the club */
 export const hasContactInfo = (site: Site) => {
