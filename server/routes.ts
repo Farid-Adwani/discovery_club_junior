@@ -568,15 +568,17 @@ router.get(
       // Phone numbers only for the admin, birth dates only for the team
       trainers: admin
         ? trainers
-        : trainers
-            // Visitors don't receive the coaches hidden from the website at all
-            .filter((t) => user || !t.hideOnSite)
-            .map(({ birthDate: _b, ...t }) => ({
-            ...t,
-            phone: '',
-            email: isTeam || parentCoachIds.has(t.id) ? t.email : '',
-            ...(isTeam ? { birthDate: _b } : {})
-          })),
+        : !user
+          ? // Visitors get only what the website shows, and nothing about the coaches hidden from it
+            trainers
+              .filter((t) => !t.hideOnSite)
+              .map(({ id, name, specialization, specialty, avatar }) => ({ id, name, specialization, specialty, avatar, email: '', phone: '', bio: '' }))
+          : trainers.map(({ birthDate: _b, ...t }) => ({
+              ...t,
+              phone: '',
+              email: isTeam || parentCoachIds.has(t.id) ? t.email : '',
+              ...(isTeam ? { birthDate: _b } : {})
+            })),
       staffMembers,
       adminProfiles: admins,
       groups: groups.map((g) => sendMoney('groups', g)),
