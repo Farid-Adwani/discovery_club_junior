@@ -29,6 +29,11 @@ export const ActivitiesSection: React.FC = () => {
   const cards = groups.filter((g) => g.onSite).sort((a, b) => (a.siteOrder ?? 99) - (b.siteOrder ?? 99));
   const loc = (x: ClassText | undefined, fallback = '') => (x && (x[lang] || x.en || x.fr || x.ar)) || fallback;
 
+  // The cards are listed place by place: the usual places first, then any other one typed in the admin
+  const placeOf = (g: Group) => loc(g.place, CLASS_PLACES[0][lang]);
+  const rank = (p: string) => (CLASS_PLACES.findIndex((x) => x[lang] === p) + 1 || CLASS_PLACES.length + 1);
+  const places = [...new Set(cards.map(placeOf))].sort((a, b) => rank(a) - rank(b));
+
   const card = (g: Group, i: number) => {
     const kind = g.siteKind || 'levels';
     const rows: Row[] = (g.steps || []).map((st) => ({ title: loc(st.title), detail: loc(st.detail) || undefined }));
@@ -38,7 +43,7 @@ export const ActivitiesSection: React.FC = () => {
     const tags = loc(g.tags).split(',').map((x) => x.trim()).filter(Boolean);
     const tools = loc(g.tools);
     const picture = g.imageUrl || CLASS_DEFAULT_IMAGE;
-    const place = loc(g.place, CLASS_PLACES[0][lang]);
+    const place = placeOf(g);
     // The coaches assigned to the class in Admin → Classes
     const coaches = g.trainerIds.map((id) => trainers.find((x) => x.id === id && !x.hideOnSite)).filter((x): x is NonNullable<typeof x> => !!x);
 
@@ -152,8 +157,19 @@ export const ActivitiesSection: React.FC = () => {
           </button>
         ))}
       </nav>
-      <div id="activities" className="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {cards.map(card)}
+      <div id="activities" className="scroll-mt-24 space-y-12">
+        {places.map((p) => (
+          <section key={p} aria-label={p} className="space-y-6">
+            <h3 className="flex items-center gap-3 font-display text-2xl sm:text-3xl font-semibold text-heading">
+              <span className="grid place-items-center w-11 h-11 rounded-full bg-brand text-white shrink-0">
+                <MapPin className="w-5 h-5" aria-hidden="true" />
+              </span>
+              {p}
+              <span className="flex-1 border-t-2 border-dashed border-brand/30" aria-hidden="true" />
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">{cards.filter((g) => placeOf(g) === p).map(card)}</div>
+          </section>
+        ))}
       </div>
       <PathsDiagram />
     </>
