@@ -1980,7 +1980,9 @@ adminRouter.put(
       throw new HttpError(400, `${enrolled} students are already in this class: the capacity can't be lower.`);
     }
     await col('groups').doc(group.id).set(writeMoney(group));
-    await replacedImage(before.imageUrl, group.imageUrl);
+    // A duplicated class shares its picture: the file stays while another class uses it
+    const shared = (await col('groups').get()).docs.some((d) => d.id !== group.id && d.data()?.imageUrl === before.imageUrl);
+    if (!shared) await replacedImage(before.imageUrl, group.imageUrl);
     // A new price changes the standard price of every child in the class
     if (before.pricePerMonth !== group.pricePerMonth) {
       const members = (await col('students').where('groupIds', 'array-contains', group.id).get()).docs.filter(isLive);

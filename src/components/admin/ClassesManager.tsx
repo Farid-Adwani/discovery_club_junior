@@ -7,6 +7,7 @@ import {
   ImagePlus,
   LayoutGrid,
   List,
+  Copy,
   Loader2,
   MapPin,
   Pencil,
@@ -148,6 +149,13 @@ export const ClassesManager: React.FC = () => {
     const [start, end] = parseTimeSlot(g.timeSlot);
     setFormError('');
     setDraft({ ...g, start, end });
+  };
+
+  /** A new class form filled with this class (its children are not copied); nothing exists until it is saved */
+  const openCopy = (g: Group) => {
+    const [start, end] = parseTimeSlot(g.timeSlot);
+    setFormError('');
+    setDraft({ ...g, id: undefined, name: t('copyName', { name: g.name }).slice(0, 120), start, end });
   };
 
   const handleImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -410,6 +418,9 @@ export const ClassesManager: React.FC = () => {
                     <Pencil className="w-3.5 h-3.5" />
                     {t('edit')}
                   </button>
+                  <button onClick={() => openCopy(g)} aria-label={t('duplicate')} title={t('duplicate')} className="p-2 btn-duo-secondary cursor-pointer">
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     onClick={() => handleDelete(g)}
                     aria-label={t('delete')}
@@ -477,6 +488,9 @@ export const ClassesManager: React.FC = () => {
                         <div className="flex justify-end gap-1">
                           <button onClick={() => openEdit(g)} aria-label={t('edit')} title={t('edit')} className="p-1.5 btn-duo-secondary cursor-pointer">
                             <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button onClick={() => openCopy(g)} aria-label={t('duplicate')} title={t('duplicate')} className="p-1.5 btn-duo-secondary cursor-pointer">
+                            <Copy className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(g)}
