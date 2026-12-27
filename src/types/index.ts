@@ -232,6 +232,7 @@ export interface Group {
   tools?: ClassText; // "Tools used"
   tags?: ClassText; // short words separated by commas
   steps?: ClassStep[]; // the levels (or events / steps) listed on the card
+  place?: ClassText; // where the class takes place; missing = the club in Manouba (CLASS_PLACES[0])
 }
 
 /** A text in the three languages; an empty language falls back to another one */
@@ -240,6 +241,11 @@ export interface ClassStep {
   title: ClassText;
   detail?: ClassText; // shown when the visitor opens the step
 }
+/** The usual places of the classes, offered in the class form; any other one can be typed */
+export const CLASS_PLACES: ClassText[] = [
+  { en: 'Discovery Club Junior Manouba', fr: 'Discovery Club Junior Manouba', ar: 'Discovery Club Junior منوبة' },
+  { en: 'City of Sciences, Tunis', fr: 'Cité des Sciences, Tunis', ar: 'مدينة العلوم، تونس' }
+];
 export const ACTIVITY_KINDS = ['levels', 'advanced', 'national', 'international'] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { MapPin, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useLanguage } from '../../i18n';
 import { useOverridableT } from '../common/siteHooks';
 import { activitiesMessages } from '../../i18n/messages/activities';
-import { CLASS_DEFAULT_IMAGE, type ClassText, type Group } from '../../types';
+import { CLASS_DEFAULT_IMAGE, CLASS_PLACES, type ClassText, type Group } from '../../types';
 import { PathsDiagram } from './PathsDiagram';
 import { Reveal } from './RoboticsArt';
 
@@ -38,6 +38,7 @@ export const ActivitiesSection: React.FC = () => {
     const tags = loc(g.tags).split(',').map((x) => x.trim()).filter(Boolean);
     const tools = loc(g.tools);
     const picture = g.imageUrl || CLASS_DEFAULT_IMAGE;
+    const place = loc(g.place, CLASS_PLACES[0][lang]);
     // The coaches assigned to the class in Admin → Classes
     const coaches = g.trainerIds.map((id) => trainers.find((x) => x.id === id && !x.hideOnSite)).filter((x): x is NonNullable<typeof x> => !!x);
 
@@ -69,6 +70,10 @@ export const ActivitiesSection: React.FC = () => {
     );
     const info = (
       <>
+        <p className="self-start inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white">
+          <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {place}
+        </p>
         <h3 className="font-display text-2xl font-semibold text-heading leading-snug">{loc(g.nameI18n, g.name)}</h3>
         <p className="text-sm text-muted leading-relaxed">{loc(g.descriptionI18n, g.description)}</p>
         {coaches.length > 0 && (
@@ -109,7 +114,7 @@ export const ActivitiesSection: React.FC = () => {
           <article className="rounded-[28px] bg-white soft-shadow p-3 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-5">
             <Picture src={picture} badge={badge} className="min-h-44" />
             <div className="p-2 sm:p-4 grid sm:grid-cols-2 gap-5">
-              <div className="space-y-3">{info}</div>
+              <div className="flex flex-col gap-3">{info}</div>
               <div className="flex flex-col gap-3 justify-between">
                 {list}
                 {chips}

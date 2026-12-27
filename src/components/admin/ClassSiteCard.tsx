@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { ACTIVITY_KINDS, type ActivityKind, type ClassStep, type ClassText, type Group } from '../../types';
+import { ACTIVITY_KINDS, CLASS_PLACES, type ActivityKind, type ClassStep, type ClassText, type Group } from '../../types';
 import { useT } from '../../i18n';
 import { classesMessages } from '../../i18n/messages/classes';
 
@@ -8,7 +8,7 @@ const LANGS = ['en', 'fr', 'ar'] as const;
 type Lang = (typeof LANGS)[number];
 const EMPTY: ClassText = { en: '', fr: '', ar: '' };
 
-type CardFields = Pick<Group, 'onSite' | 'siteOrder' | 'siteKind' | 'nameI18n' | 'descriptionI18n' | 'tools' | 'tags' | 'steps'>;
+type CardFields = Pick<Group, 'onSite' | 'siteOrder' | 'siteKind' | 'nameI18n' | 'descriptionI18n' | 'tools' | 'tags' | 'steps' | 'place'>;
 
 /**
  * "Public website card" part of the class form: everything the Activities section of the website shows for this class
@@ -22,7 +22,7 @@ export const ClassSiteCard: React.FC<{
   const t = useT(classesMessages);
   const [lang, setLang] = useState<Lang>('en');
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
-  const setText = (key: 'nameI18n' | 'descriptionI18n' | 'tools' | 'tags', v: string) => onChange({ [key]: { ...EMPTY, ...value[key], [lang]: v } });
+  const setText = (key: 'nameI18n' | 'descriptionI18n' | 'tools' | 'tags' | 'place', v: string) => onChange({ [key]: { ...EMPTY, ...value[key], [lang]: v } });
   const steps = value.steps || [];
   const setStep = (i: number, field: 'title' | 'detail', v: string) =>
     onChange({ steps: steps.map((s, j) => (j === i ? { ...s, [field]: { ...EMPTY, ...s[field], [lang]: v } } : s)) });
@@ -74,6 +74,26 @@ export const ClassSiteCard: React.FC<{
           <div>
             <label className="block mb-1">{t('siteName')}</label>
             <input dir={dir} maxLength={120} value={value.nameI18n?.[lang] || ''} onChange={(e) => setText('nameI18n', e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <label className="block mb-1">{t('sitePlace')}</label>
+            <div className="flex flex-wrap gap-1.5 mb-1.5">
+              {CLASS_PLACES.map((p) => {
+                const on = (value.place || CLASS_PLACES[0]).en === p.en;
+                return (
+                  <button
+                    key={p.en}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onChange({ place: { ...p } })}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-black cursor-pointer border-2 ${on ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-slate-200 text-slate-500'}`}
+                  >
+                    {p[lang]}
+                  </button>
+                );
+              })}
+            </div>
+            <input dir={dir} maxLength={120} placeholder={CLASS_PLACES[0][lang]} value={value.place?.[lang] || ''} onChange={(e) => setText('place', e.target.value)} className={inputCls} />
           </div>
           <div>
             <label className="block mb-1">{t('siteDescription')}</label>

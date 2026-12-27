@@ -1946,6 +1946,7 @@ async function parseGroup(b: Record<string, unknown>, id: string): Promise<Group
     descriptionI18n: classText(b.descriptionI18n, 'Description', 1000),
     tools: classText(b.tools, 'Tools', 500),
     tags: classText(b.tags, 'Tags', 200),
+    place: classText(b.place, 'Location', 120),
     steps: (() => {
       if (b.steps === undefined || b.steps === null) return undefined;
       if (!Array.isArray(b.steps) || b.steps.length > 12) throw new HttpError(400, 'A card lists at most 12 steps.');
