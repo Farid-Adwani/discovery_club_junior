@@ -150,7 +150,7 @@ export const ActivitiesSection: React.FC = () => {
         {[
           { id: 'activities', label: t('tabActivities') },
           { id: 'paths', label: t('tabPaths') },
-          { id: 'coaches', label: t('tabCoaches') }
+          { id: 'coaches', label: t('tabTeam') }
         ].map((c) => (
           <button key={c.id} type="button" onClick={() => scrollTo(c.id)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand hover:border-brand/40 cursor-pointer">
             {c.label}

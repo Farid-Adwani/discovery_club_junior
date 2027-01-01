@@ -10,6 +10,7 @@ import {
   ProductOrder,
   ScheduleItem,
   StaffMember,
+  SiteTeamMember,
   AdminProfile,
   SessionRecord,
   MaterialRequest,
@@ -70,6 +71,7 @@ interface ClubData {
   stockMovements?: StockMovement[];
   staffMembers?: StaffMember[];
   adminProfiles?: AdminProfile[];
+  siteTeam?: SiteTeamMember[];
   landing?: LandingContent;
   timelineEdits?: TimelineEdits;
   events?: ClubEvent[];
@@ -153,6 +155,8 @@ interface AppContextType {
   staffMembers: StaffMember[];
   /** Admin accounts (name, photo, date of birth), for the team birthdays; only loaded for the team */
   adminProfiles: AdminProfile[];
+  /** Admins and workers shown on the website */
+  siteTeam: SiteTeamMember[];
   /** The signed-in user edits their own name / photo (data URL, null = remove) / date of birth (null = remove) */
   updateMyProfile: (data: { displayName?: string; photo?: string | null; birthDate?: string | null }) => Promise<boolean>;
   /** Courses, events, meetings and class cancellations the admin added to students' weeks */
@@ -271,6 +275,8 @@ interface AppContextType {
   updateTrainer: (trainer: Trainer) => Promise<void>;
   /** Admin: keep a coach off the public website, or put them back */
   setTrainerHidden: (trainerId: string, hidden: boolean) => Promise<boolean>;
+  /** Shows or hides an admin account or a worker on the website */
+  setMemberHidden: (kind: 'accounts' | 'staff', id: string, hidden: boolean) => Promise<boolean>;
 
   // Club events
   /** Admin: every event (deleted ones have deletedAt). Parent: visible events and the ones a child is registered for. */
@@ -454,6 +460,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [deletedStudents, setDeletedStudents] = useState<(Student & { deletedAt?: string })[]>([]);
   const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
   const [adminProfiles, setAdminProfiles] = useState<AdminProfile[]>([]);
+  const [siteTeam, setSiteTeam] = useState<SiteTeamMember[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [sessionsFrom, setSessionsFrom] = useState('');
   // Older attendance sheets the admin asked for; the server sends the last few months by default
@@ -521,6 +528,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setDeletedStudents(data.deletedStudents || []);
       setStaffMembers(data.staffMembers || []);
       setAdminProfiles(data.adminProfiles || []);
+      setSiteTeam(data.siteTeam || []);
       setMaterialRequests(data.materialRequests);
       setEvents(data.events || []);
       setEventRegistrations(data.eventRegistrations || []);
@@ -907,6 +915,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setTrainerBirthDate = async (trainerId: string, birthDate: string | null) =>
     mutate(() => api(`/admin/trainers/${trainerId}/birth-date`, { method: 'PATCH', body: { birthDate } }), tt('birthDateSaved'));
 
+  const setMemberHidden = async (kind: 'accounts' | 'staff', id: string, hidden: boolean) =>
+    mutate(() => api(`/admin/${kind}/${id}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'memberHidden' : 'memberShown'));
+
   const setTrainerHidden = async (trainerId: string, hidden: boolean) =>
     mutate(() => api(`/admin/trainers/${trainerId}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'coachHidden' : 'coachShown'));
 
@@ -1084,6 +1095,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         scheduleItems,
         staffMembers,
         adminProfiles,
+        siteTeam,
         updateMyProfile,
         saveStaffMember,
         deleteStaffMember,
@@ -1135,6 +1147,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addTrainer,
         updateTrainer,
         setTrainerHidden,
+        setMemberHidden,
         events,
         eventRegistrations,
         saveEvent,

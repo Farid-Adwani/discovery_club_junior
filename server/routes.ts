@@ -37,6 +37,7 @@ import type {
   ScheduleItem,
   ScheduleItemKind,
   StaffMember,
+  SiteTeamMember,
   SessionGuest,
   MaterialRequest,
   PaymentRecord,
@@ -487,7 +488,9 @@ router.get(
     let stock: { stockItems: Partial<StockItem>[]; stockCategories: StockCategory[]; stockLocations: StockLocation[]; stockMovements: StockMovement[] } | null = null;
     // Team birthdays are only for the club team
     const isTeam = admin || (user?.role === 'trainer' && !!user.trainerId);
-    const [staffMembers, admins] = isTeam ? await Promise.all([listAll<StaffMember>('staff_members'), adminProfiles()]) : [[], []];
+    const [allStaff, allAdmins] = await Promise.all([listAll<StaffMember>('staff_members'), adminProfiles()]);
+    const staffMembers = isTeam ? allStaff : [];
+    const admins = isTeam ? allAdmins.map(({ named: _n, ...a }) => a) : [];
 
     if (admin) {
       [students, sessions, orders, materialRequests, scheduleItems, payments] = await Promise.all([
@@ -581,6 +584,7 @@ router.get(
             })),
       staffMembers,
       adminProfiles: admins,
+      siteTeam: siteTeam(allAdmins, allStaff),
       groups: groups.map((g) => sendMoney('groups', g)),
       landing: (landingSnap.data() as LandingContent | undefined) || {},
       timelineEdits: (timelineSnap.data() as TimelineEdits | undefined) || {},
@@ -2030,8 +2034,22 @@ adminRouter.patch(
   })
 );
 
-function parseStaff(b: Record<string, unknown>, id: string, createdAt: string): StaffMember {
-  return {
+/** The admins and workers shown on the website: no email or birth date, and each person once */
+function siteTeam(admins: Awaited<ReturnType<typeof adminProfiles>>, staff: StaffMember[]): SiteTeamMember[] {
+  const key = (name: string) => name.trim().toLowerCase();
+  const names = new Set(admins.map((a) => key(a.name)));
+  return [
+    // An admin who never gave a name is left out, rather than shown as the start of their email
+    ...admins.filter((a) => a.named && !a.hideOnSite).map((a) => ({ id: a.id, name: a.name, role: 'admin' as const, photoURL: a.photoURL })),
+    ...staff
+      .filter((m) => !m.hideOnSite && !names.has(key(m.name)))
+      .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name))
+      .map(({ id, name, role, jobTitle, photoURL }) => ({ id, name, role, jobTitle, photoURL }))
+  ];
+}
+
+async function parseStaff(b: Record<string, unknown>, id: string, createdAt: string): Promise<StaffMember> {
+  const member: StaffMember = {
     id,
     name: str(b.name, 'Name', { max: 120 }),
     role: oneOf(b.role, ['admin', 'worker'] as const, 'Role'),
@@ -2039,12 +2057,14 @@ function parseStaff(b: Record<string, unknown>, id: string, createdAt: string): 
     birthDate: dateOfBirth(b.birthDate, 14, 100),
     createdAt
   };
+  const photoURL = await imageField(b.photoURL, 'photos/staff', { maxBytes: 150_000, field: 'Photo' });
+  return photoURL ? { ...member, photoURL } : member;
 }
 
 adminRouter.post(
   '/staff',
   ah(async (req, res) => {
-    const member = parseStaff(req.body || {}, newId('stf'), new Date().toISOString());
+    const member = await parseStaff(req.body || {}, newId('stf'), new Date().toISOString());
     await col('staff_members').doc(member.id).set(member);
     res.status(201).json(member);
   })
@@ -2056,9 +2076,33 @@ adminRouter.put(
     const ref = col('staff_members').doc(req.params.id);
     const existing = liveData<StaffMember>(await ref.get());
     if (!existing) throw new HttpError(404, 'Team member not found.');
-    const member = parseStaff(req.body || {}, existing.id, existing.createdAt);
+    const member = await parseStaff(req.body || {}, existing.id, existing.createdAt);
+    if (existing.hideOnSite) member.hideOnSite = true;
     await ref.set(member);
+    await replacedImage(existing.photoURL, member.photoURL);
     res.json(member);
+  })
+);
+
+/** Shows or hides a worker on the public website. */
+adminRouter.patch(
+  '/staff/:id/site-visibility',
+  ah(async (req, res) => {
+    const ref = col('staff_members').doc(req.params.id);
+    if (!isLive(await ref.get())) throw new HttpError(404, 'Team member not found.');
+    await ref.update({ hideOnSite: req.body?.hidden === true ? true : FieldValue.delete() });
+    res.json({ ok: true });
+  })
+);
+
+/** Shows or hides an admin on the public website. */
+adminRouter.patch(
+  '/accounts/:id/site-visibility',
+  ah(async (req, res) => {
+    const ref = col('accounts').doc(req.params.id);
+    if (!(await ref.get()).exists) throw new HttpError(404, 'Account not found.');
+    await ref.update({ hideOnSite: req.body?.hidden === true ? true : FieldValue.delete() });
+    res.json({ ok: true });
   })
 );
 

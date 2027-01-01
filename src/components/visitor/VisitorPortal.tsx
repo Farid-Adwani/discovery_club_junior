@@ -18,7 +18,7 @@ import {
   Facebook
 } from 'lucide-react';
 import { CLUB_PHOTOS } from '../../data/initialData';
-import { hasContactInfo, landingCoaches } from './sections';
+import { hasContactInfo, landingTeam } from './sections';
 import { hasMap, mapsLink, pick, publishedFaq, whatsappLink } from '../../data/siteContent';
 import { DEFAULT_HERO_PHOTOS, DEFAULT_HIGHLIGHT, DEFAULT_POLAROID } from '../../data/landingDefaults';
 import { useLandingT, useSite } from '../common/siteHooks';
@@ -61,7 +61,8 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
     groups,
     navigateTo,
     landing,
-    trainers
+    trainers,
+    siteTeam
   } = useApp();
   // Texts and club details, with the changes made in Admin → Landing page
   const t = useLandingT();
@@ -344,7 +345,7 @@ export const VisitorPortal: React.FC<{ focus?: VisitorFocus }> = ({ focus }) => 
       )}
 
       {/* 4. COACHES */}
-      {show('coaches') && (
+      {show('coaches') && landingTeam(trainers, siteTeam).length > 0 && (
         <section id="coaches" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 scroll-mt-24">
           <Reveal>
             <SectionTitle kicker={t('coachesEyebrow')} title={t('coachesTitle')} text={t('coachesText')} />

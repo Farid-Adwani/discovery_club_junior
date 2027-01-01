@@ -23,6 +23,8 @@ export interface Account {
   createdAt: string;
   /** Admin given by another admin from the Team page (ADMIN_EMAILS are always admins) */
   role?: 'admin';
+  /** An admin not shown in the team on the public website */
+  hideOnSite?: boolean;
   createdBy?: string; // uid of the admin who created the account from the Team page
   /**
    * 'signup': made by someone on the sign-up page (the email was never verified, so it may not be theirs);
@@ -95,14 +97,14 @@ export async function findAccountByEmail(email: string): Promise<Account | undef
 
 /** Admin accounts that exist, with their profile (name, photo, date of birth) for the team birthdays */
 export async function adminProfiles() {
-  const out: { id: string; name: string; photoURL?: string; birthDate?: string }[] = [];
+  const out: { id: string; name: string; photoURL?: string; birthDate?: string; hideOnSite?: boolean; named: boolean }[] = [];
   const owners = (await Promise.all(ADMIN_EMAILS.map(findAccountByEmail))).filter((a): a is Account => !!a);
   const given = (await db.collection('accounts').where('role', '==', 'admin').get()).docs.map((d) => d.data() as Account);
   const accounts = [...new Map([...owners, ...given].map((a) => [a.id, a])).values()];
   for (const account of accounts) {
     const email = account.email;
     const stored = (await db.collection('users').doc(account.id).get()).data() || {};
-    out.push({ id: account.id, name: stored.displayName || email.split('@')[0], photoURL: stored.photoURL, birthDate: stored.birthDate });
+    out.push({ id: account.id, name: stored.displayName || email.split('@')[0], photoURL: stored.photoURL, birthDate: stored.birthDate, hideOnSite: account.hideOnSite, named: !!stored.displayName });
   }
   return out;
 }

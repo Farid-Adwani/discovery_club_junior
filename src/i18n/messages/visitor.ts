@@ -128,9 +128,9 @@ export const visitorMessages = defineMessages({
     levelAdvanced: 'Advanced',
 
     // coaches
-    coachesEyebrow: 'The team',
-    coachesTitle: 'Meet the coaches',
-    coachesText: 'Engineers and educators who build robots with your kids every week.',
+    coachesEyebrow: 'Our people',
+    coachesTitle: 'Meet the team',
+    coachesText: 'The people who build robots with your kids and keep the club running.',
 
     // testimonials
     testimonialsEyebrow: 'Parents say',
@@ -268,9 +268,9 @@ export const visitorMessages = defineMessages({
     levelAdvanced: 'Avancé',
 
     // coaches
-    coachesEyebrow: 'L’équipe',
-    coachesTitle: 'Rencontrez les coachs',
-    coachesText: 'Des ingénieurs et des pédagogues qui construisent des robots avec vos enfants chaque semaine.',
+    coachesEyebrow: 'Nos visages',
+    coachesTitle: 'Rencontrez l’équipe',
+    coachesText: 'Celles et ceux qui construisent des robots avec vos enfants et font vivre le club.',
 
     // testimonials
     testimonialsEyebrow: 'Les parents en parlent',
@@ -408,9 +408,9 @@ export const visitorMessages = defineMessages({
     levelAdvanced: 'متقدم',
 
     // coaches
-    coachesEyebrow: 'الفريق',
-    coachesTitle: 'تعرّف على المدربين',
-    coachesText: 'مهندسون ومربّون يبنون الروبوتات مع أطفالكم كل أسبوع.',
+    coachesEyebrow: 'أهل النادي',
+    coachesTitle: 'تعرّف على الفريق',
+    coachesText: 'الذين يبنون الروبوتات مع أطفالكم ويسهرون على سير النادي.',
 
     // testimonials
     testimonialsEyebrow: 'يقول الأولياء',

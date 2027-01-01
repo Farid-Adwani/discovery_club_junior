@@ -193,6 +193,16 @@ export interface AdminProfile {
   name: string;
   photoURL?: string;
   birthDate?: string;
+  hideOnSite?: boolean;
+}
+
+/** An admin or worker as the public website shows them */
+export interface SiteTeamMember {
+  id: string;
+  name: string;
+  role: 'admin' | 'worker';
+  jobTitle?: string;
+  photoURL?: string;
 }
 
 /** Club team members who are not trainers (admins, office, cleaning, drivers…), mainly for birthdays. */
@@ -202,6 +212,8 @@ export interface StaffMember {
   role: 'admin' | 'worker';
   jobTitle?: string;
   birthDate: string; // YYYY-MM-DD
+  photoURL?: string;
+  hideOnSite?: boolean;
   createdAt: string;
 }
 

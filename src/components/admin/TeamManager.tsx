@@ -45,7 +45,7 @@ const inputCls =
   'w-full px-3 py-2 bg-slate-50 border-2 border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-[#c11e3d] focus:bg-white';
 
 type Role = AccountSummary['role'];
-type StaffDraft = { id?: string; name: string; role: StaffMember['role']; jobTitle: string; birthDate: string };
+type StaffDraft = { id?: string; name: string; role: StaffMember['role']; jobTitle: string; birthDate: string; photoURL: string };
 type NewChild = { name: string; birthDate: string };
 type AccountDraft = { role: Role; name: string; email: string; phone: string; specialization: string; password: string; studentIds: string[]; newChildren: NewChild[] };
 
@@ -95,6 +95,24 @@ const RoleBadge: React.FC<{ role: Role; owner?: boolean }> = ({ role, owner }) =
   );
 };
 
+/** Shows or hides one person on the public website */
+const SiteToggle: React.FC<{ hidden: boolean; onToggle: () => void }> = ({ hidden, onToggle }) => {
+  const t = useT(teamMessages);
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={hidden}
+      className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[11px] font-black cursor-pointer ${
+        hidden ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-500 hover:border-[#c11e3d]'
+      }`}
+    >
+      {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+      {t(hidden ? 'hiddenOnSite' : 'shownOnSite')}
+    </button>
+  );
+};
+
 /** Coach date of birth, editable in place */
 const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
   const { setTrainerBirthDate } = useApp();
@@ -124,7 +142,7 @@ const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
 
 /** Admin "Team" tab: the club team, and every sign-in account (create admins, coaches and parents). */
 export const TeamManager: React.FC = () => {
-  const { updateTrainer, setTrainerHidden, trainers, staffMembers, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
+  const { updateTrainer, setTrainerHidden, setMemberHidden, trainers, staffMembers, adminProfiles, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
   const t = useT(teamMessages);
   const { locale } = useLanguage();
   const confirm = useConfirm();
@@ -328,8 +346,11 @@ export const TeamManager: React.FC = () => {
               <ShieldCheck className="w-4 h-4" /> {t('statAdmins')} <span className="text-slate-400 font-mono">({admins.length})</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              {admins.map((a) => (
-                <div key={a.id} className="duo-card bg-white p-4 flex items-center gap-3">
+              {admins.map((a) => {
+                const hidden = !!adminProfiles.find((p) => p.id === a.id)?.hideOnSite;
+                return (
+                <div key={a.id} className="duo-card bg-white p-4 space-y-3">
+                  <div className="flex items-center gap-3">
                   <Avatar id={a.id} name={a.name} photo={a.photoURL} />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -343,8 +364,11 @@ export const TeamManager: React.FC = () => {
                       <RoleBadge role="admin" owner={a.owner} />
                     </div>
                   </div>
+                  </div>
+                  <SiteToggle hidden={hidden} onToggle={() => setMemberHidden('accounts', a.id, !hidden)} />
                 </div>
-              ))}
+                );
+              })}
               {accounts === null && <div className="text-xs font-semibold text-slate-400">{t('loading')}</div>}
             </div>
           </section>
@@ -413,17 +437,7 @@ export const TeamManager: React.FC = () => {
                         </div>
                         <BirthDateField trainer={tr} />
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setTrainerHidden(tr.id, !tr.hideOnSite)}
-                        aria-pressed={!!tr.hideOnSite}
-                        className={`w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 text-[11px] font-black cursor-pointer ${
-                          tr.hideOnSite ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-500 hover:border-[#c11e3d]'
-                        }`}
-                      >
-                        {tr.hideOnSite ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        {t(tr.hideOnSite ? 'hiddenOnSite' : 'shownOnSite')}
-                      </button>
+                      <SiteToggle hidden={!!tr.hideOnSite} onToggle={() => setTrainerHidden(tr.id, !tr.hideOnSite)} />
                     </article>
                   );
                 })}
@@ -438,7 +452,7 @@ export const TeamManager: React.FC = () => {
                 <Briefcase className="w-4 h-4 text-slate-500" /> {t('staff')} <span className="text-slate-400 font-mono">({staffMembers.length})</span>
               </h4>
               <button
-                onClick={() => setStaffDraft({ name: '', role: 'worker', jobTitle: '', birthDate: '' })}
+                onClick={() => setStaffDraft({ name: '', role: 'worker', jobTitle: '', birthDate: '', photoURL: '' })}
                 className="px-3 py-1.5 btn-duo-secondary text-xs font-black flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> {t('addMember')}
@@ -450,10 +464,15 @@ export const TeamManager: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {sortedStaff.map((m) => (
-                  <div key={m.id} className="duo-card bg-white p-4 flex items-center gap-3">
-                    <span className="w-11 h-11 rounded-2xl grid place-items-center bg-slate-100 text-slate-600 shrink-0">
-                      {m.role === 'admin' ? <ShieldCheck className="w-5 h-5" /> : <Briefcase className="w-5 h-5" />}
-                    </span>
+                  <div key={m.id} className="duo-card bg-white p-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                    {m.photoURL ? (
+                      <Avatar id={m.id} name={m.name} photo={m.photoURL} />
+                    ) : (
+                      <span className="w-11 h-11 rounded-2xl grid place-items-center bg-slate-100 text-slate-600 shrink-0">
+                        {m.role === 'admin' ? <ShieldCheck className="w-5 h-5" /> : <Briefcase className="w-5 h-5" />}
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
                       <div className="font-black text-sm text-slate-900 truncate">{m.name}</div>
                       <div className="text-[11px] font-semibold text-slate-500 truncate">
@@ -461,7 +480,7 @@ export const TeamManager: React.FC = () => {
                       </div>
                     </div>
                     <button
-                      onClick={() => setStaffDraft({ id: m.id, name: m.name, role: m.role, jobTitle: m.jobTitle || '', birthDate: m.birthDate })}
+                      onClick={() => setStaffDraft({ id: m.id, name: m.name, role: m.role, jobTitle: m.jobTitle || '', birthDate: m.birthDate, photoURL: m.photoURL || '' })}
                       aria-label={t('edit')}
                       title={t('edit')}
                       className="w-8 h-8 grid place-items-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
@@ -476,6 +495,8 @@ export const TeamManager: React.FC = () => {
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                    </div>
+                    <SiteToggle hidden={!!m.hideOnSite} onToggle={() => setMemberHidden('staff', m.id, !m.hideOnSite)} />
                   </div>
                 ))}
               </div>
@@ -721,6 +742,35 @@ export const TeamManager: React.FC = () => {
         <Modal onClose={() => setStaffDraft(null)}>
           <form onSubmit={saveStaff} className="space-y-3 text-xs font-bold text-slate-700">
             <h4 className="text-base font-black text-slate-900">{staffDraft.id ? t('editMember') : t('addMember')}</h4>
+            <div className="flex items-center gap-3">
+              <Avatar id={staffDraft.id || 'new'} name={staffDraft.name} photo={staffDraft.photoURL || undefined} size="w-16 h-16" />
+              <div className="flex flex-wrap gap-2">
+                <label className="px-3 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+                  {t('choosePhoto')}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        const photoURL = await resizePhoto(file, 320);
+                        setStaffDraft((d) => (d ? { ...d, photoURL } : d));
+                      } catch {
+                        showToast('This file is not an image', 'error');
+                      }
+                    }}
+                  />
+                </label>
+                {staffDraft.photoURL && (
+                  <button type="button" onClick={() => setStaffDraft({ ...staffDraft, photoURL: '' })} className="px-3 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+                    {t('removePhoto')}
+                  </button>
+                )}
+              </div>
+            </div>
             <label className="block space-y-1">
               <span>{t('name')}</span>
               <input required maxLength={120} value={staffDraft.name} onChange={(e) => setStaffDraft({ ...staffDraft, name: e.target.value })} className={inputCls} />
