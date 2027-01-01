@@ -71,6 +71,7 @@ import {
 } from '../src/data/landing.js';
 import { TIMELINE_KINDS, TIMELINE_LIMITS, type AlbumEdit, type NewAlbum, type TimelineEdits } from '../src/data/timelineEdits.js';
 
+import { personKey } from '../src/utils/personKey.js';
 import { deleteImage, imageField, isStoredImage, replacedImage, uploadDataUrl } from './storage.js';
 import { readMoney, writeMoney, sendMoney, upgradeMoney, toMillimes, toDinars, type MoneyCollection } from './money.js';
 import { allowAttempt, recordAttempt, clearAttempts, clientIp, takeAttempt } from './rateLimit.js';
@@ -2036,13 +2037,17 @@ adminRouter.patch(
 
 /** The admins and workers shown on the website: no email or birth date, and each person once */
 function siteTeam(admins: Awaited<ReturnType<typeof adminProfiles>>, staff: StaffMember[]): SiteTeamMember[] {
-  const key = (name: string) => name.trim().toLowerCase();
-  const names = new Set(admins.map((a) => key(a.name)));
+  const records = new Map(staff.map((m) => [personKey(m.name), m]));
+  const adminNames = new Set(admins.map((a) => personKey(a.name)));
   return [
-    // An admin who never gave a name is left out, rather than shown as the start of their email
-    ...admins.filter((a) => a.named && !a.hideOnSite).map((a) => ({ id: a.id, name: a.name, role: 'admin' as const, photoURL: a.photoURL })),
+    // An admin who never gave a name is left out, rather than shown as the start of their email.
+    // One who is also a team member gets the job title (and photo) of that record, and is hidden with it.
+    ...admins
+      .map((a) => ({ a, m: records.get(personKey(a.name)) }))
+      .filter(({ a, m }) => a.named && !a.hideOnSite && !m?.hideOnSite)
+      .map(({ a, m }) => ({ id: a.id, name: a.name, role: 'admin' as const, jobTitle: m?.jobTitle, photoURL: a.photoURL || m?.photoURL })),
     ...staff
-      .filter((m) => !m.hideOnSite && !names.has(key(m.name)))
+      .filter((m) => !m.hideOnSite && !adminNames.has(personKey(m.name)))
       .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name))
       .map(({ id, name, role, jobTitle, photoURL }) => ({ id, name, role, jobTitle, photoURL }))
   ];

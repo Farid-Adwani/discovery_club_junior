@@ -275,8 +275,8 @@ interface AppContextType {
   updateTrainer: (trainer: Trainer) => Promise<void>;
   /** Admin: keep a coach off the public website, or put them back */
   setTrainerHidden: (trainerId: string, hidden: boolean) => Promise<boolean>;
-  /** Shows or hides an admin account or a worker on the website */
-  setMemberHidden: (kind: 'accounts' | 'staff', id: string, hidden: boolean) => Promise<boolean>;
+  /** Shows or hides one person on the website, in every record they have (admin account, team member) */
+  setMemberHidden: (records: { kind: 'accounts' | 'staff'; id: string }[], hidden: boolean) => Promise<boolean>;
 
   // Club events
   /** Admin: every event (deleted ones have deletedAt). Parent: visible events and the ones a child is registered for. */
@@ -915,8 +915,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setTrainerBirthDate = async (trainerId: string, birthDate: string | null) =>
     mutate(() => api(`/admin/trainers/${trainerId}/birth-date`, { method: 'PATCH', body: { birthDate } }), tt('birthDateSaved'));
 
-  const setMemberHidden = async (kind: 'accounts' | 'staff', id: string, hidden: boolean) =>
-    mutate(() => api(`/admin/${kind}/${id}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'memberHidden' : 'memberShown'));
+  const setMemberHidden = async (records: { kind: 'accounts' | 'staff'; id: string }[], hidden: boolean) =>
+    mutate(
+      async () => {
+        for (const { kind, id } of records) await api(`/admin/${kind}/${id}/site-visibility`, { method: 'PATCH', body: { hidden } });
+      },
+      tt(hidden ? 'memberHidden' : 'memberShown')
+    );
 
   const setTrainerHidden = async (trainerId: string, hidden: boolean) =>
     mutate(() => api(`/admin/trainers/${trainerId}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'coachHidden' : 'coachShown'));

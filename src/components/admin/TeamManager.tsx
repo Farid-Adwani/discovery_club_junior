@@ -32,6 +32,7 @@ import { AccountSummary, StaffMember, Trainer } from '../../types';
 import { useLanguage, useT } from '../../i18n';
 import { teamMessages } from '../../i18n/messages/team';
 import { api } from '../../api';
+import { personKey } from '../../utils/personKey';
 import { ageOf } from '../../utils/age';
 import { resizePhoto } from '../../utils/image';
 import { fromISODate, weekdayName } from '../../utils/schedule';
@@ -203,6 +204,12 @@ export const TeamManager: React.FC = () => {
 
   const classesOf = (trainerId: string) => groups.filter((g) => g.trainerIds.includes(trainerId));
   const sortedStaff = [...staffMembers].sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+  // Admins and workers in one list, each person once: an admin account and the team record of the same name share a card
+  const adminKeys = new Set(admins.map((a) => personKey(a.name)));
+  const administration: { account?: AccountSummary; member?: StaffMember }[] = [
+    ...admins.map((a) => ({ account: a, member: sortedStaff.find((m) => personKey(m.name) === personKey(a.name)) })),
+    ...sortedStaff.filter((m) => !adminKeys.has(personKey(m.name))).map((member) => ({ member }))
+  ];
   const today = new Date();
   const maxBirth = new Date(today.getFullYear() - 14, today.getMonth(), today.getDate()).toISOString().slice(0, 10);
 
@@ -296,16 +303,15 @@ export const TeamManager: React.FC = () => {
             <p className="text-xs font-medium text-white/60 mt-0.5">{t('heroSub')}</p>
             <div className="flex flex-wrap gap-2 mt-4">
               {[
-                { label: t('statAdmins'), value: counts.admin, icon: <ShieldCheck className="w-4 h-4" /> },
+                { label: t('administration'), value: administration.length, icon: <ShieldCheck className="w-4 h-4" /> },
                 { label: t('statCoaches'), value: trainers.length, icon: <GraduationCap className="w-4 h-4" /> },
-                { label: t('statStaff'), value: staffMembers.length, icon: <Briefcase className="w-4 h-4" /> },
                 { label: t('statParents'), value: counts.parent, icon: <Users className="w-4 h-4" /> }
               ].map((s) => (
                 <div key={s.label} className="px-3 py-2 rounded-2xl bg-white/10 min-w-[110px]">
                   <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wide text-white/60">
                     {s.icon} {s.label}
                   </div>
-                  <div className="text-xl font-black font-mono">{accounts === null && s.label !== t('statCoaches') && s.label !== t('statStaff') ? '…' : s.value}</div>
+                  <div className="text-xl font-black font-mono">{accounts === null && s.label !== t('statCoaches') ? '…' : s.value}</div>
                 </div>
               ))}
             </div>
@@ -340,37 +346,89 @@ export const TeamManager: React.FC = () => {
 
       {tab === 'team' ? (
         <div className="space-y-6">
-          {/* Admins */}
+          {/* Admins and workers */}
           <section className="space-y-3">
-            <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" /> {t('statAdmins')} <span className="text-slate-400 font-mono">({admins.length})</span>
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-              {admins.map((a) => {
-                const hidden = !!adminProfiles.find((p) => p.id === a.id)?.hideOnSite;
-                return (
-                <div key={a.id} className="duo-card bg-white p-4 space-y-3">
-                  <div className="flex items-center gap-3">
-                  <Avatar id={a.id} name={a.name} photo={a.photoURL} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-black text-slate-900 truncate">{a.name}</span>
-                      {a.id === currentUser?.uid && <span className="text-[10px] font-black text-slate-400">({t('you')})</span>}
-                    </div>
-                    <div className="text-[11px] font-semibold text-slate-400 truncate" dir="ltr">
-                      {a.email}
-                    </div>
-                    <div className="mt-1">
-                      <RoleBadge role="admin" owner={a.owner} />
-                    </div>
-                  </div>
-                  </div>
-                  <SiteToggle hidden={hidden} onToggle={() => setMemberHidden('accounts', a.id, !hidden)} />
-                </div>
-                );
-              })}
-              {accounts === null && <div className="text-xs font-semibold text-slate-400">{t('loading')}</div>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-slate-500" /> {t('administration')} <span className="text-slate-400 font-mono">({administration.length})</span>
+              </h4>
+              <button
+                onClick={() => setStaffDraft({ name: '', role: 'worker', jobTitle: '', birthDate: '', photoURL: '' })}
+                className="px-3 py-1.5 btn-duo-secondary text-xs font-black flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> {t('addMember')}
+              </button>
             </div>
+            <p className="text-[11px] font-semibold text-slate-400">{t('staffHint')}</p>
+            {accounts === null ? (
+              <div className="text-xs font-semibold text-slate-400">{t('loading')}</div>
+            ) : administration.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-400 font-medium rounded-2xl border-2 border-dashed border-slate-200">{t('noStaff')}</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {administration.map(({ account: a, member: m }) => {
+                  const name = a?.name || m!.name;
+                  const photo = a?.photoURL || m?.photoURL;
+                  const hidden = !!(adminProfiles.find((p) => p.id === a?.id)?.hideOnSite || m?.hideOnSite);
+                  const records = [...(a ? [{ kind: 'accounts' as const, id: a.id }] : []), ...(m ? [{ kind: 'staff' as const, id: m.id }] : [])];
+                  return (
+                    <div key={a?.id || m!.id} className="duo-card bg-white p-4 flex flex-col justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        {a || photo ? (
+                          <Avatar id={a?.id || m!.id} name={name} photo={photo} />
+                        ) : (
+                          <span className="w-11 h-11 rounded-2xl grid place-items-center bg-slate-100 text-slate-600 shrink-0">
+                            {m!.role === 'admin' ? <ShieldCheck className="w-5 h-5" /> : <Briefcase className="w-5 h-5" />}
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-black text-sm text-slate-900 truncate">{name}</span>
+                            {a && a.id === currentUser?.uid && <span className="text-[10px] font-black text-slate-400">({t('you')})</span>}
+                          </div>
+                          {m && (
+                            <div className="text-[11px] font-semibold text-slate-500 truncate">
+                              {m.jobTitle || t(`role_${m.role}`)} · {fromISODate(m.birthDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                            </div>
+                          )}
+                          {a && (
+                            <>
+                              <div className="text-[11px] font-semibold text-slate-400 truncate" dir="ltr">
+                                {a.email}
+                              </div>
+                              <div className="mt-1">
+                                <RoleBadge role="admin" owner={a.owner} />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        {m && (
+                          <>
+                            <button
+                              onClick={() => setStaffDraft({ id: m.id, name: m.name, role: m.role, jobTitle: m.jobTitle || '', birthDate: m.birthDate, photoURL: m.photoURL || '' })}
+                              aria-label={t('edit')}
+                              title={t('edit')}
+                              className="w-8 h-8 grid place-items-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => removeStaff(m)}
+                              aria-label={t('delete')}
+                              title={t('delete')}
+                              className="w-8 h-8 grid place-items-center rounded-xl text-slate-400 hover:bg-[#fbe3e7] hover:text-[#c11e3d] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      <SiteToggle hidden={hidden} onToggle={() => setMemberHidden(records, !hidden)} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
 
           {/* Coaches */}
@@ -441,64 +499,6 @@ export const TeamManager: React.FC = () => {
                     </article>
                   );
                 })}
-              </div>
-            )}
-          </section>
-
-          {/* Workers */}
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-sm font-black text-slate-800 flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-slate-500" /> {t('staff')} <span className="text-slate-400 font-mono">({staffMembers.length})</span>
-              </h4>
-              <button
-                onClick={() => setStaffDraft({ name: '', role: 'worker', jobTitle: '', birthDate: '', photoURL: '' })}
-                className="px-3 py-1.5 btn-duo-secondary text-xs font-black flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" /> {t('addMember')}
-              </button>
-            </div>
-            <p className="text-[11px] font-semibold text-slate-400">{t('staffHint')}</p>
-            {sortedStaff.length === 0 ? (
-              <p className="py-6 text-center text-xs text-slate-400 font-medium rounded-2xl border-2 border-dashed border-slate-200">{t('noStaff')}</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                {sortedStaff.map((m) => (
-                  <div key={m.id} className="duo-card bg-white p-4 space-y-3">
-                    <div className="flex items-center gap-3">
-                    {m.photoURL ? (
-                      <Avatar id={m.id} name={m.name} photo={m.photoURL} />
-                    ) : (
-                      <span className="w-11 h-11 rounded-2xl grid place-items-center bg-slate-100 text-slate-600 shrink-0">
-                        {m.role === 'admin' ? <ShieldCheck className="w-5 h-5" /> : <Briefcase className="w-5 h-5" />}
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="font-black text-sm text-slate-900 truncate">{m.name}</div>
-                      <div className="text-[11px] font-semibold text-slate-500 truncate">
-                        {m.jobTitle || t(`role_${m.role}`)} · {fromISODate(m.birthDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setStaffDraft({ id: m.id, name: m.name, role: m.role, jobTitle: m.jobTitle || '', birthDate: m.birthDate, photoURL: m.photoURL || '' })}
-                      aria-label={t('edit')}
-                      title={t('edit')}
-                      className="w-8 h-8 grid place-items-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => removeStaff(m)}
-                      aria-label={t('delete')}
-                      title={t('delete')}
-                      className="w-8 h-8 grid place-items-center rounded-xl text-slate-400 hover:bg-[#fbe3e7] hover:text-[#c11e3d] cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                    </div>
-                    <SiteToggle hidden={!!m.hideOnSite} onToggle={() => setMemberHidden('staff', m.id, !m.hideOnSite)} />
-                  </div>
-                ))}
               </div>
             )}
           </section>
