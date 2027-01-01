@@ -20,20 +20,15 @@ export const CoachTeam: React.FC = () => {
     return key ? t(key) : role;
   };
   const team = landingTeam(trainers, siteTeam);
-  // One block per kind, coaches first; the card colours run on from one block to the next
-  const groups = (
-    [
-      ['coach', 'tabCoaches'],
-      ['admin', 'groupAdmins'],
-      ['worker', 'groupWorkers']
-    ] as const
-  )
-    .map(([kind, title]) => ({ kind, title, members: team.filter((c) => c.kind === kind) }))
-    .filter((g) => g.members.length > 0);
+  // Coaches, then the administration (admins and workers together); the card colours run on from one block to the next
+  const groups = [
+    { title: 'tabCoaches' as const, members: team.filter((c) => c.kind === 'coach') },
+    { title: 'groupAdministration' as const, members: team.filter((c) => c.kind !== 'coach') }
+  ].filter((g) => g.members.length > 0);
   return (
     <div className="space-y-12">
       {groups.map((g) => (
-        <div key={g.kind} className="space-y-6">
+        <div key={g.title} className="space-y-6">
           <h3 className="text-center font-display text-2xl font-semibold text-heading">{t(g.title)}</h3>
           <div className="flex flex-wrap justify-center gap-6">
             {g.members.map((c, i) => (
@@ -49,9 +44,7 @@ export const CoachTeam: React.FC = () => {
                     )}
                   </div>
                   <h4 className="mt-4 font-display text-xl font-semibold text-heading leading-tight">{c.name}</h4>
-                  {(c.role || c.kind !== 'coach') && (
-                    <p className="mt-1 text-sm text-muted">{c.role ? roleName(c.role) : t(c.kind === 'admin' ? 'memberAdmin' : 'memberWorker')}</p>
-                  )}
+                  {c.role && <p className="mt-1 text-sm text-muted">{roleName(c.role)}</p>}
                 </div>
               </Reveal>
             ))}
