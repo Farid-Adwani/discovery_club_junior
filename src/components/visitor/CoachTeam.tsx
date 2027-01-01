@@ -2,6 +2,7 @@ import React from 'react';
 import { useOverridableT } from '../common/siteHooks';
 import { activitiesMessages } from '../../i18n/messages/activities';
 import { Reveal } from './RoboticsArt';
+import { useLanguage } from '../../i18n';
 import { useApp } from '../../context/AppContext';
 import { landingTeam } from './sections';
 
@@ -14,15 +15,16 @@ const CARD_BG = ['bg-pastel-rose', 'bg-pastel-sky', 'bg-pastel-sun', 'bg-pastel-
 export const CoachTeam: React.FC = () => {
   const t = useOverridableT(activitiesMessages);
   const { trainers, siteTeam } = useApp();
+  const { lang } = useLanguage();
   const roleName = (role: string) => {
     const value = role.trim().toLowerCase();
     const key = ROLES.find((k) => Object.values(activitiesMessages).some((m) => m[k].toLowerCase() === value));
     return key ? t(key) : role;
   };
-  const team = landingTeam(trainers, siteTeam);
+  const team = landingTeam(trainers, siteTeam, lang);
   // Coaches, then the administration (admins and workers together); the card colours run on from one block to the next
   const groups = [
-    { title: 'tabCoaches' as const, members: team.filter((c) => c.kind === 'coach') },
+    { title: 'groupCoaches' as const, members: team.filter((c) => c.kind === 'coach') },
     { title: 'groupAdministration' as const, members: team.filter((c) => c.kind !== 'coach') }
   ].filter((g) => g.members.length > 0);
   return (

@@ -576,7 +576,7 @@ router.get(
           ? // Visitors get only what the website shows, and nothing about the coaches hidden from it
             trainers
               .filter((t) => !t.hideOnSite)
-              .map(({ id, name, specialization, specialty, avatar }) => ({ id, name, specialization, specialty, avatar, email: '', phone: '', bio: '' }))
+              .map(({ id, name, specialization, specialty, avatar, nameI18n, titleI18n }) => ({ id, name, specialization, specialty, avatar, nameI18n, titleI18n, email: '', phone: '', bio: '' }))
           : trainers.map(({ birthDate: _b, ...t }) => ({
               ...t,
               phone: '',
@@ -1920,6 +1920,22 @@ function classText(v: unknown, field: string, max: number): ClassText | undefine
   return out.en || out.fr || out.ar ? out : undefined;
 }
 
+/** Sets the name and title the website shows for a person in each language (all empty clears them). */
+for (const [path, collection] of [['trainers', 'trainers'], ['staff', 'staff_members'], ['accounts', 'accounts']] as const) {
+  adminRouter.patch(
+    `/${path}/:id/site-labels`,
+    ah(async (req, res) => {
+      const ref = col(collection).doc(req.params.id);
+      if (!isLive(await ref.get())) throw new HttpError(404, 'Person not found.');
+      await ref.update({
+        nameI18n: classText(req.body?.nameI18n, 'Name', 120) ?? FieldValue.delete(),
+        titleI18n: classText(req.body?.titleI18n, 'Title', 200) ?? FieldValue.delete()
+      });
+      res.json({ ok: true });
+    })
+  );
+}
+
 /** A class from the form (money in millimes). A new image (data URL) is saved in data/uploads. */
 async function parseGroup(b: Record<string, unknown>, id: string): Promise<Group> {
   const ageMin = optionalNum(b.ageMin, 'Minimum age', { min: 3, max: 22 });
@@ -2045,11 +2061,12 @@ function siteTeam(admins: Awaited<ReturnType<typeof adminProfiles>>, staff: Staf
     ...admins
       .map((a) => ({ a, m: records.get(personKey(a.name)) }))
       .filter(({ a, m }) => a.named && !a.hideOnSite && !m?.hideOnSite)
-      .map(({ a, m }) => ({ id: a.id, name: a.name, role: 'admin' as const, jobTitle: m?.jobTitle, photoURL: a.photoURL || m?.photoURL })),
+      .map(({ a, m }) => ({ id: a.id, name: a.name, role: 'admin' as const, jobTitle: m?.jobTitle, photoURL: a.photoURL || m?.photoURL,
+        nameI18n: a.nameI18n || m?.nameI18n, titleI18n: a.titleI18n || m?.titleI18n })),
     ...staff
       .filter((m) => !m.hideOnSite && !adminNames.has(personKey(m.name)))
       .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name))
-      .map(({ id, name, role, jobTitle, photoURL }) => ({ id, name, role, jobTitle, photoURL }))
+      .map(({ id, name, role, jobTitle, photoURL, nameI18n, titleI18n }) => ({ id, name, role, jobTitle, photoURL, nameI18n, titleI18n }))
   ];
 }
 
@@ -2083,6 +2100,8 @@ adminRouter.put(
     if (!existing) throw new HttpError(404, 'Team member not found.');
     const member = await parseStaff(req.body || {}, existing.id, existing.createdAt);
     if (existing.hideOnSite) member.hideOnSite = true;
+    if (existing.nameI18n) member.nameI18n = existing.nameI18n;
+    if (existing.titleI18n) member.titleI18n = existing.titleI18n;
     await ref.set(member);
     await replacedImage(existing.photoURL, member.photoURL);
     res.json(member);
@@ -2150,6 +2169,8 @@ adminRouter.put(
     const dob = b.birthDate ? dateOfBirth(b.birthDate, 16, 100) : previous?.birthDate;
     if (dob) trainer.birthDate = dob;
     if (previous?.hideOnSite) trainer.hideOnSite = true;
+    if (previous?.nameI18n) trainer.nameI18n = previous.nameI18n;
+    if (previous?.titleI18n) trainer.titleI18n = previous.titleI18n;
     // The coach's sign-in account follows the new email (same password), so they keep their access
     if (previous?.email && trainer.email !== previous.email) {
       const old = await findAccountByEmail(previous.email);

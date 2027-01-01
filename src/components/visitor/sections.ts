@@ -4,23 +4,26 @@ import { hasMap, publishedFaq, type Site } from '../../data/siteContent';
 import { useSite } from '../common/siteHooks';
 import type { LandingSection } from '../../data/landing';
 import type { SiteTeamMember, Trainer } from '../../types';
+import type { Lang } from '../../i18n';
+import { personKey } from '../../utils/personKey';
+import { inLanguage } from '../../utils/siteLabels';
 import type { PublicPage } from '../../utils/routes';
 
 /** Coaches on the home page: always the club's trainers of Admin → Team (never the built-in demo ones) */
-export const landingCoaches = (trainers: Trainer[]) =>
+export const landingCoaches = (trainers: Trainer[], lang: Lang = 'en') =>
   (trainers === INITIAL_TRAINERS ? [] : trainers)
     .filter((tr) => !tr.hideOnSite)
-    .map((tr) => ({ id: tr.id, name: tr.name, role: tr.specialty || tr.specialization, photo: tr.avatar }));
+    .map((tr) => ({ id: tr.id, key: personKey(tr.name), name: inLanguage(tr.nameI18n, lang, tr.name), role: inLanguage(tr.titleI18n, lang, tr.specialty || tr.specialization), photo: tr.avatar }));
 
 /** Everyone in the home page's team section: the coaches, then the admins and workers (a coach is not repeated) */
-export const landingTeam = (trainers: Trainer[], siteTeam: SiteTeamMember[]) => {
-  const coaches = landingCoaches(trainers);
-  const names = new Set(coaches.map((c) => c.name.trim().toLowerCase()));
+export const landingTeam = (trainers: Trainer[], siteTeam: SiteTeamMember[], lang: Lang = 'en') => {
+  const coaches = landingCoaches(trainers, lang);
+  const names = new Set(coaches.map((c) => c.key));
   return [
     ...coaches.map((c) => ({ ...c, kind: 'coach' as const })),
     ...siteTeam
-      .filter((m) => !names.has(m.name.trim().toLowerCase()))
-      .map((m) => ({ id: m.id, name: m.name, role: m.jobTitle || '', photo: m.photoURL || '', kind: m.role }))
+      .filter((m) => !names.has(personKey(m.name)))
+      .map((m) => ({ id: m.id, key: personKey(m.name), name: inLanguage(m.nameI18n, lang, m.name), role: inLanguage(m.titleI18n, lang, m.jobTitle || ''), photo: m.photoURL || '', kind: m.role }))
   ];
 };
 

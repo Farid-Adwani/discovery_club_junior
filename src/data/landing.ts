@@ -33,14 +33,14 @@ export const LANDING_TEXT_GROUPS: { id: LandingGroupId; keys: readonly string[] 
       'toolsLabel', 'skillsLabel', 'levelsLabel', 'challengesLabel', 'show', 'hide', 'colNo', 'colCoach', 'colRole',
       'progTitle', 'progText',
       'progLevel', 'toolsUse', 'levelsBadge', 'badgeNational', 'badgeInternational', 'badgeAdvanced', 'tabActivities', 'tabPaths',
-      'tabCoaches', 'tabTeam', 'groupAdministration', 'pathsColBuild', 'pathsColRequired', 'pathsColNext', 'pathsStart', 'pathsStartSub', 'trLego', 'trArduino',
+      'tabCoaches', 'tabTeam', 'pathsColBuild', 'pathsColRequired', 'pathsColNext', 'pathsStart', 'pathsStartSub', 'trLego', 'trArduino',
       'trElectronics', 'trMechanics', 'pathsBoth', 'pathsLevelOf', 'oNational', 'oNationalLego', 'oAI', 'oAISub',
       'oAdv', 'oAdvSub', 'oIntl', 'oIntlSub', 'oIntlNote', 'oNationalStd', 'oEither', 'pathsFollow',
       'pathsNextTitle', 'goLego', 'goStd', 'goAI', 'goAdv', 'goIntl', 'needLego', 'needStd1',
       'needStd2', 'needAI', 'needAdv', 'needIntl'
     ]
   },
-  { id: 'coaches', keys: ['coachesEyebrow', 'coachesTitle', 'coachesText'] },
+  { id: 'coaches', keys: ['coachesEyebrow', 'coachesTitle', 'coachesText', 'groupCoaches', 'groupAdministration'] },
   { id: 'game', keys: ['gameEyebrow', 'gameTitle', 'gameText'] },
   { id: 'countdown', keys: ['nextEyebrow', 'nextTitle', 'nextText', 'days', 'hours', 'mins', 'secs'] },
   {

@@ -90,7 +90,7 @@ export const ActivitiesSection: React.FC = () => {
                 ) : (
                   <span className="grid place-items-center w-6 h-6 rounded-full bg-brand/10 text-[10px] font-bold text-brand">{c.name.trim().charAt(0)}</span>
                 )}
-                {c.name}
+                {loc(c.nameI18n, c.name)}
               </li>
             ))}
           </ul>

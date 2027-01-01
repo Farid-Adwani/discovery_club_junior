@@ -9,6 +9,7 @@ import {
   Crown,
   Eye,
   EyeOff,
+  Globe,
   GraduationCap,
   KeyRound,
   Layers,
@@ -28,11 +29,12 @@ import {
   X
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { AccountSummary, StaffMember, Trainer } from '../../types';
+import { AccountSummary, SiteLabels, StaffMember, Trainer } from '../../types';
 import { useLanguage, useT } from '../../i18n';
 import { teamMessages } from '../../i18n/messages/team';
 import { api } from '../../api';
 import { personKey } from '../../utils/personKey';
+import { inLanguage } from '../../utils/siteLabels';
 import { ageOf } from '../../utils/age';
 import { resizePhoto } from '../../utils/image';
 import { fromISODate, weekdayName } from '../../utils/schedule';
@@ -114,6 +116,77 @@ const SiteToggle: React.FC<{ hidden: boolean; onToggle: () => void }> = ({ hidde
   );
 };
 
+type LabelsDraft = SiteLabels & { records: { kind: 'trainers' | 'accounts' | 'staff'; id: string }[]; name: string; title: string };
+
+const LabelsButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
+  const t = useT(teamMessages);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 border-slate-200 text-[11px] font-black text-slate-500 hover:border-[#c11e3d] cursor-pointer"
+    >
+      <Globe className="w-3.5 h-3.5" />
+      {t('labelsButton')}
+    </button>
+  );
+};
+
+/** One language tab at a time, as for the class texts */
+const LabelsForm: React.FC<{ draft: LabelsDraft; onCancel: () => void; onSave: (labels: SiteLabels) => Promise<void> }> = ({ draft, onCancel, onSave }) => {
+  const t = useT(teamMessages);
+  const { lang: uiLang } = useLanguage();
+  const [lang, setLang] = useState(uiLang);
+  const [nameI18n, setName] = useState({ en: '', fr: '', ar: '', ...draft.nameI18n });
+  const [titleI18n, setTitle] = useState({ en: '', fr: '', ar: '', ...draft.titleI18n });
+  const [saving, setSaving] = useState(false);
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        await onSave({ nameI18n, titleI18n });
+        setSaving(false);
+      }}
+      className="space-y-3 text-xs font-bold text-slate-700"
+    >
+      <h4 className="text-base font-black text-slate-900">{t('labelsButton')}</h4>
+      <p className="text-[11px] font-semibold text-slate-400">{t('labelsHint')}</p>
+      <div className="flex gap-1.5" role="tablist">
+        {(['en', 'fr', 'ar'] as const).map((l) => (
+          <button
+            key={l}
+            type="button"
+            role="tab"
+            aria-selected={lang === l}
+            onClick={() => setLang(l)}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase cursor-pointer border-2 ${lang === l ? 'border-sky-500 bg-sky-50 text-sky-700' : 'border-slate-200 text-slate-500'}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      <label className="block space-y-1">
+        <span>{t('labelName')}</span>
+        <input dir={dir} maxLength={120} placeholder={draft.name} value={nameI18n[lang]} onChange={(e) => setName({ ...nameI18n, [lang]: e.target.value })} className={inputCls} />
+      </label>
+      <label className="block space-y-1">
+        <span>{t('labelTitle')}</span>
+        <input dir={dir} maxLength={200} placeholder={draft.title} value={titleI18n[lang]} onChange={(e) => setTitle({ ...titleI18n, [lang]: e.target.value })} className={inputCls} />
+      </label>
+      <div className="flex justify-end gap-2 pt-1">
+        <button type="button" onClick={onCancel} className="px-3.5 py-2 btn-duo-secondary text-xs font-bold cursor-pointer">
+          {t('cancel')}
+        </button>
+        <button type="submit" disabled={saving} className="px-4 py-2 btn-duo-green text-xs font-black cursor-pointer disabled:opacity-60">
+          {t('save')}
+        </button>
+      </div>
+    </form>
+  );
+};
+
 /** Coach date of birth, editable in place */
 const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
   const { setTrainerBirthDate } = useApp();
@@ -143,9 +216,9 @@ const BirthDateField: React.FC<{ trainer: Trainer }> = ({ trainer }) => {
 
 /** Admin "Team" tab: the club team, and every sign-in account (create admins, coaches and parents). */
 export const TeamManager: React.FC = () => {
-  const { updateTrainer, setTrainerHidden, setMemberHidden, trainers, staffMembers, adminProfiles, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
+  const { updateTrainer, setTrainerHidden, setMemberHidden, setSiteLabels, trainers, staffMembers, adminProfiles, groups, students, currentUser, saveStaffMember, deleteStaffMember, showToast, refreshData, viewAsParent } = useApp();
   const t = useT(teamMessages);
-  const { locale } = useLanguage();
+  const { locale, lang } = useLanguage();
   const confirm = useConfirm();
 
   const [tab, setTab] = useState<'team' | 'accounts'>('team');
@@ -160,6 +233,7 @@ export const TeamManager: React.FC = () => {
   const [childrenFor, setChildrenFor] = useState<AccountSummary | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [scheduleFor, setScheduleFor] = useState<Trainer | null>(null);
+  const [labelsFor, setLabelsFor] = useState<LabelsDraft | null>(null);
 
   const loadAccounts = async () => {
     try {
@@ -367,9 +441,11 @@ export const TeamManager: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {administration.map(({ account: a, member: m }) => {
+                  const profile = adminProfiles.find((p) => p.id === a?.id);
                   const name = a?.name || m!.name;
+                  const labels: SiteLabels = { nameI18n: profile?.nameI18n || m?.nameI18n, titleI18n: profile?.titleI18n || m?.titleI18n };
                   const photo = a?.photoURL || m?.photoURL;
-                  const hidden = !!(adminProfiles.find((p) => p.id === a?.id)?.hideOnSite || m?.hideOnSite);
+                  const hidden = !!(profile?.hideOnSite || m?.hideOnSite);
                   const records = [...(a ? [{ kind: 'accounts' as const, id: a.id }] : []), ...(m ? [{ kind: 'staff' as const, id: m.id }] : [])];
                   return (
                     <div key={a?.id || m!.id} className="duo-card bg-white p-4 flex flex-col justify-between gap-3">
@@ -383,12 +459,12 @@ export const TeamManager: React.FC = () => {
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-black text-sm text-slate-900 truncate">{name}</span>
+                            <span className="font-black text-sm text-slate-900 truncate">{inLanguage(labels.nameI18n, lang, name)}</span>
                             {a && a.id === currentUser?.uid && <span className="text-[10px] font-black text-slate-400">({t('you')})</span>}
                           </div>
                           {m && (
                             <div className="text-[11px] font-semibold text-slate-500 truncate">
-                              {m.jobTitle || t(`role_${m.role}`)} · {fromISODate(m.birthDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
+                              {inLanguage(labels.titleI18n, lang, m.jobTitle || t(`role_${m.role}`))} · {fromISODate(m.birthDate).toLocaleDateString(locale, { day: 'numeric', month: 'long' })}
                             </div>
                           )}
                           {a && (
@@ -423,7 +499,10 @@ export const TeamManager: React.FC = () => {
                           </>
                         )}
                       </div>
-                      <SiteToggle hidden={hidden} onToggle={() => setMemberHidden(records, !hidden)} />
+                      <div className="space-y-1.5">
+                        <LabelsButton onClick={() => setLabelsFor({ records, name, title: m?.jobTitle || '', ...labels })} />
+                        <SiteToggle hidden={hidden} onToggle={() => setMemberHidden(records, !hidden)} />
+                      </div>
                     </div>
                   );
                 })}
@@ -447,8 +526,8 @@ export const TeamManager: React.FC = () => {
                       <div className="flex items-start gap-3">
                         <Avatar id={tr.id} name={tr.name} photo={tr.avatar || undefined} size="w-14 h-14" />
                         <div className="min-w-0 flex-1">
-                          <div className="font-black text-slate-900 truncate">{tr.name}</div>
-                          <div className="text-[11px] font-semibold text-slate-500 truncate">{tr.specialty || tr.specialization || t('roleCoach')}</div>
+                          <div className="font-black text-slate-900 truncate">{inLanguage(tr.nameI18n, lang, tr.name)}</div>
+                          <div className="text-[11px] font-semibold text-slate-500 truncate">{inLanguage(tr.titleI18n, lang, tr.specialty || tr.specialization || t('roleCoach'))}</div>
                           <div className="mt-1">
                             <LoginBadge email={tr.email} onCreate={() => openCreate({ role: 'trainer', name: tr.name, email: tr.email, phone: tr.phone || '' })} />
                           </div>
@@ -495,6 +574,11 @@ export const TeamManager: React.FC = () => {
                         </div>
                         <BirthDateField trainer={tr} />
                       </div>
+                      <LabelsButton
+                        onClick={() =>
+                          setLabelsFor({ records: [{ kind: 'trainers', id: tr.id }], name: tr.name, title: tr.specialty || tr.specialization, nameI18n: tr.nameI18n, titleI18n: tr.titleI18n })
+                        }
+                      />
                       <SiteToggle hidden={!!tr.hideOnSite} onToggle={() => setTrainerHidden(tr.id, !tr.hideOnSite)} />
                     </article>
                   );
@@ -630,6 +714,19 @@ export const TeamManager: React.FC = () => {
 
       {/* A coach's week: add meetings / trainings, cancel a class on one day */}
       {scheduleFor && <CoachScheduleModal trainer={scheduleFor} onClose={() => setScheduleFor(null)} />}
+
+      {/* Name and title on the website, per language */}
+      {labelsFor && (
+        <Modal onClose={() => setLabelsFor(null)}>
+          <LabelsForm
+            draft={labelsFor}
+            onCancel={() => setLabelsFor(null)}
+            onSave={async (labels) => {
+              if (await setSiteLabels(labelsFor.records, labels)) setLabelsFor(null);
+            }}
+          />
+        </Modal>
+      )}
 
       {/* Login details, shown once */}
       {created && <CreatedModal account={created.account} password={created.password} onClose={() => setCreated(null)} />}

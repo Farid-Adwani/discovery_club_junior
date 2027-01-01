@@ -160,13 +160,13 @@ export const TestimonialsEditor: React.FC<EditorProps> = ({ draft, setDraft, lan
 export const FromDatabase: React.FC<{ kind: 'classes' | 'coaches'; onOpen?: () => void }> = ({ kind, onOpen }) => {
   const t = useT(landingMessages);
   const { groups, trainers, siteTeam } = useApp();
-  const { locale } = useLanguage();
+  const { locale, lang } = useLanguage();
   const items =
     kind === 'classes'
       ? [...groups]
           .sort((a, b) => WEEK_DAYS.indexOf(a.dayOfWeek) - WEEK_DAYS.indexOf(b.dayOfWeek) || a.timeSlot.localeCompare(b.timeSlot))
           .map((g) => ({ key: g.id, name: g.name, sub: `${weekdayName(g.dayOfWeek, locale, 'short')} · ${g.timeSlot}`, photo: g.imageUrl || CLASS_DEFAULT_IMAGE }))
-      : landingTeam(trainers, siteTeam).map((c, i) => ({ key: `${i}-${c.name}`, name: c.name, sub: c.role, photo: c.photo }));
+      : landingTeam(trainers, siteTeam, lang).map((c, i) => ({ key: `${i}-${c.name}`, name: c.name, sub: c.role, photo: c.photo }));
   const shown = items.slice(0, 12);
   return (
     <div className="flex flex-col sm:flex-row sm:items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">

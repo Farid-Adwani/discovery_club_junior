@@ -1,3 +1,4 @@
+import type { ClassText } from '../src/types/index.js';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { promisify } from 'util';
@@ -25,6 +26,9 @@ export interface Account {
   role?: 'admin';
   /** An admin not shown in the team on the public website */
   hideOnSite?: boolean;
+  /** An admin's name and title on the website, per language */
+  nameI18n?: ClassText;
+  titleI18n?: ClassText;
   createdBy?: string; // uid of the admin who created the account from the Team page
   /**
    * 'signup': made by someone on the sign-up page (the email was never verified, so it may not be theirs);
@@ -97,14 +101,14 @@ export async function findAccountByEmail(email: string): Promise<Account | undef
 
 /** Admin accounts that exist, with their profile (name, photo, date of birth) for the team birthdays */
 export async function adminProfiles() {
-  const out: { id: string; name: string; photoURL?: string; birthDate?: string; hideOnSite?: boolean; named: boolean }[] = [];
+  const out: { id: string; name: string; photoURL?: string; birthDate?: string; hideOnSite?: boolean; named: boolean; nameI18n?: ClassText; titleI18n?: ClassText }[] = [];
   const owners = (await Promise.all(ADMIN_EMAILS.map(findAccountByEmail))).filter((a): a is Account => !!a);
   const given = (await db.collection('accounts').where('role', '==', 'admin').get()).docs.map((d) => d.data() as Account);
   const accounts = [...new Map([...owners, ...given].map((a) => [a.id, a])).values()];
   for (const account of accounts) {
     const email = account.email;
     const stored = (await db.collection('users').doc(account.id).get()).data() || {};
-    out.push({ id: account.id, name: stored.displayName || email.split('@')[0], photoURL: stored.photoURL, birthDate: stored.birthDate, hideOnSite: account.hideOnSite, named: !!stored.displayName });
+    out.push({ id: account.id, name: stored.displayName || email.split('@')[0], photoURL: stored.photoURL, birthDate: stored.birthDate, hideOnSite: account.hideOnSite, nameI18n: account.nameI18n, titleI18n: account.titleI18n, named: !!stored.displayName });
   }
   return out;
 }

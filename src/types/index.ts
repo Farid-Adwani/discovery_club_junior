@@ -74,7 +74,13 @@ export interface PaymentRecord {
   updatedBy?: string;
 }
 
-export interface Trainer {
+/** A person's name and title as the website shows them in each language; an empty one keeps the usual name or title */
+export interface SiteLabels {
+  nameI18n?: ClassText;
+  titleI18n?: ClassText;
+}
+
+export interface Trainer extends SiteLabels {
   id: string;
   name: string;
   specialization: string;
@@ -188,7 +194,7 @@ export interface AccountSummary {
 }
 
 /** An admin account's public side, for the team birthdays */
-export interface AdminProfile {
+export interface AdminProfile extends SiteLabels {
   id: string;
   name: string;
   photoURL?: string;
@@ -197,7 +203,7 @@ export interface AdminProfile {
 }
 
 /** An admin or worker as the public website shows them */
-export interface SiteTeamMember {
+export interface SiteTeamMember extends SiteLabels {
   id: string;
   name: string;
   role: 'admin' | 'worker';
@@ -206,7 +212,7 @@ export interface SiteTeamMember {
 }
 
 /** Club team members who are not trainers (admins, office, cleaning, drivers…), mainly for birthdays. */
-export interface StaffMember {
+export interface StaffMember extends SiteLabels {
   id: string;
   name: string;
   role: 'admin' | 'worker';

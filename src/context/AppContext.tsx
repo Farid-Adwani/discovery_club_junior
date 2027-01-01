@@ -10,6 +10,7 @@ import {
   ProductOrder,
   ScheduleItem,
   StaffMember,
+  SiteLabels,
   SiteTeamMember,
   AdminProfile,
   SessionRecord,
@@ -275,6 +276,8 @@ interface AppContextType {
   updateTrainer: (trainer: Trainer) => Promise<void>;
   /** Admin: keep a coach off the public website, or put them back */
   setTrainerHidden: (trainerId: string, hidden: boolean) => Promise<boolean>;
+  /** The name and title the website shows in each language, saved on every record of the person */
+  setSiteLabels: (records: { kind: 'trainers' | 'accounts' | 'staff'; id: string }[], labels: SiteLabels) => Promise<boolean>;
   /** Shows or hides one person on the website, in every record they have (admin account, team member) */
   setMemberHidden: (records: { kind: 'accounts' | 'staff'; id: string }[], hidden: boolean) => Promise<boolean>;
 
@@ -923,6 +926,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       tt(hidden ? 'memberHidden' : 'memberShown')
     );
 
+  const setSiteLabels = async (records: { kind: 'trainers' | 'accounts' | 'staff'; id: string }[], labels: SiteLabels) =>
+    mutate(async () => {
+      for (const { kind, id } of records) await api(`/admin/${kind}/${id}/site-labels`, { method: 'PATCH', body: labels });
+    }, tt('labelsSaved'));
+
   const setTrainerHidden = async (trainerId: string, hidden: boolean) =>
     mutate(() => api(`/admin/trainers/${trainerId}/site-visibility`, { method: 'PATCH', body: { hidden } }), tt(hidden ? 'coachHidden' : 'coachShown'));
 
@@ -1152,6 +1160,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addTrainer,
         updateTrainer,
         setTrainerHidden,
+        setSiteLabels,
         setMemberHidden,
         events,
         eventRegistrations,
